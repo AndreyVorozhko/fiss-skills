@@ -177,12 +177,12 @@ Evaluate qualitative properties requiring contextual comprehension. Express find
    - Verify whether the project defines:
      - `FISS/knowledge/project/work-classification.md` (or equivalent) distinguishing FISS-relevant from operational work with concrete examples
      - Observable operational mechanism for timely capturing useful context changes for FISS-relevant work
-     - Two-phase Git-committed handoff gate protocol anchored for FISS-relevant work
+     - Three-phase Git-committed handoff gate protocol anchored for FISS-relevant work
    - Signals of missing, unanchored, or incorrectly applied handoff gate mechanism:
      - **Missing Work Classification Taxonomy:** The project lacks `FISS/knowledge/project/work-classification.md` or equivalent documented distinction between FISS-relevant and operational work classes.
      - **Missing Gate Closure Rule:** The project lacks a documented requirement in `workflow.md`, `overrides/`, `BOOTSTRAP.md`, or `AGENTS.md` mandating that the handoff gate be closed with an atomic Git commit (`fiss synchronization: pending`) before starting FISS-relevant task implementation.
      - **Overapplied Gate (False Positive):** Project documentation or handoff records show gate transitions for operational work that produced no FISS-relevant outcomes.
-     - **Bypassed / Uncommitted Gate:** An active FISS-relevant task is in progress, but the handoff artifact is uncommitted or dirty in the working tree, or Git history reveals FISS-relevant tasks transitioning directly between `synchronized` states without an observable committed `pending` checkpoint.
+     - **Bypassed / Uncommitted Gate:** An active FISS-relevant task is in progress, but the handoff artifact is uncommitted or dirty in the working tree, or Git history reveals FISS-relevant tasks transitioning directly between `synchronized` states without an observable committed `pending` checkpoint. (Note: a task committed in `pending` with staged Phase 2 outcomes awaiting human confirmation is standard, conforming behavior).
      - **Unanchored Context Refresh:** FISS-relevant tasks are closed or declared `synchronized` without any classification of outcomes (`Capture here`, `Delegate`, `No persistence`) or without documented 7-point audit checks.
      - **Missing Knowledge Maintenance Directives:** Neither `workflow.md`, `overrides/`, `BOOTSTRAP.md`, nor `AGENTS.md` prescribes an operational knowledge synchronization step for FISS-relevant work (such as invoking `fiss-maintain` or specialized refresh skills).
    - Determinations:

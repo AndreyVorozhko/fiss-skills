@@ -20,8 +20,8 @@ This repository is part of the FISS tooling ecosystem alongside the [fiss-lint](
 ### 2. [`fiss-maintain`](fiss-maintain/SKILL.md)
 **Operational maintainer and mutator.** Responsible for Day 2 context continuity, knowledge integration, and structural integrity across ongoing task lifecycles.
 
-* **Three-Phase Handoff Gate:** Manages `Phase 1: Lock` (closing gate via Git commit before task implementation), `Phase 2: Prepare` (7-point context refresh, `fiss-lint --strict` verification, outcome staging, and gate authorization policy check), and `Phase 3: Release` (opening gate via Git commit upon authorization).
-* **Gate Authorization Policy:** Supports project-level policies via `FISS/overrides/` (e.g. human confirmation protocols like Human Review Surface) while maintaining autonomous execution by default.
+* **Three-Phase Handoff Gate:** Manages `Phase 1: Lock` (closing gate via Git commit before task implementation), `Phase 2: Prepare` (7-point context refresh, `fiss-lint --strict` verification, outcome staging, and committing prepared state), and `Phase 3: Release` (opening gate via Git commit upon explicit human confirmation or authorized override).
+* **Gate Authorization Policy:** Treats human confirmation as the safe default (final responsibility belongs to the human operator), while permitting autonomous release via explicit overrides.
 * **Integrating Changes:** Places new knowledge correctly, builds navigation indexes with situational triggers (`Read when:`), and marks derived representations (`Derived from:`).
 
 ### 3. [`fiss-validate`](fiss-validate/SKILL.md)

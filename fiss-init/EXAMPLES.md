@@ -1,6 +1,6 @@
 # Examples
 
-## Example 1: Greenfield Initialization (Standard Autonomous Gate)
+## Example 1: Greenfield Initialization (Standard Human Confirmation Gate)
 
 In a new project without any existing intellectual space:
 
@@ -36,8 +36,8 @@ In a new project without any existing intellectual space:
    ## Principle 6 Continuous Context Refresh & Handoff Gate Protocol
    This project strictly enforces the three-phase Git-committed handoff gate protocol:
    1. **Phase 1 (Lock):** Before starting task implementation, transition handoff to `pending` and commit immediately (`chore(handoff): close transition gate (pending)`).
-   2. **Phase 2 (Prepare):** Upon completing task code, conduct the 7-point context refresh audit, verify with `fiss-lint --strict`, stage outcomes in `fiss-handoff.md`, and check gate release policy.
-   3. **Phase 3 (Release):** Transition handoff to `synchronized` and commit (`chore(handoff): open transition gate (synchronized)`).
+   2. **Phase 2 (Prepare):** Upon completing task code, conduct the 7-point context refresh audit, verify with `fiss-lint --strict`, stage outcomes in `fiss-handoff.md`, and commit prepared state while retaining `pending` (`chore(handoff): prepare context refresh and outcomes (pending confirmation)`).
+   3. **Phase 3 (Release):** Upon explicit human confirmation/acceptance, transition handoff to `synchronized` and commit (`chore(handoff): open transition gate (synchronized)`).
    ```
 5. **Report Output:**
    ```text
@@ -45,7 +45,7 @@ In a new project without any existing intellectual space:
    FISS conformance: verified (fiss-lint --strict: clean)
    Handoff representation: FISS/state/fiss-handoff.md
    Principle 6 continuity mechanism: established (FISS/BOOTSTRAP.md)
-   Gate release policy: autonomous
+   Gate release policy: human confirmation required (default)
    Evidence: fiss-lint --strict . (exit code 0: clean)
    Affected paths:
    - FISS/INDEX.md
@@ -57,24 +57,20 @@ In a new project without any existing intellectual space:
 
 ---
 
-## Example 2: Project with Human Confirmation Gate Override
+## Example 2: Project with Autonomous Release Override
 
-When initializing a project whose governance requires explicit human review and approval (such as Human Review Surface) before opening the handoff gate:
+When initializing a project whose governance explicitly permits automated agents to open the handoff gate without human confirmation:
 
 1. **Scaffold root structure and standard handoff.**
 2. **Add Gate Policy Override `FISS/overrides/handoff.md`:**
    ```markdown
-   # Handoff Gate Human Confirmation Protocol
+   # Handoff Gate Autonomous Release Protocol
 
    ## Applicability
    Applies to all tasks concluding execution in this repository.
 
    ## Rule
-   Automated agents MUST NOT transition `fiss synchronization` from `pending` to `synchronized` autonomously.
-   Upon concluding task implementation and passing verification (`fiss-lint --strict`), the agent MUST:
-   1. Author a Phase 2 commit retaining `fiss synchronization: pending` (e.g. `chore(handoff): prepare context refresh and outcomes (pending confirmation)`);
-   2. Present the Human Review Surface to the operator;
-   3. Wait for explicit human confirmation before authoring the Phase 3 `synchronized` commit.
+   Automated agents MAY transition `fiss synchronization` from `pending` to `synchronized` autonomously upon concluding task implementation, passing verification (`fiss-lint --strict`), and staging all outcomes in `fiss-handoff.md`.
    ```
 3. **Register in `FISS/overrides/INDEX.md` and link from `FISS/INDEX.md`:**
    ```markdown
@@ -87,7 +83,7 @@ When initializing a project whose governance requires explicit human review and 
    FISS conformance: verified (fiss-lint --strict: clean)
    Handoff representation: FISS/state/fiss-handoff.md
    Principle 6 continuity mechanism: established (FISS/BOOTSTRAP.md)
-   Gate release policy: human confirmation required (FISS/overrides/handoff.md)
+   Gate release policy: autonomous (FISS/overrides/handoff.md)
    Evidence: fiss-lint --strict . (exit code 0: clean)
    Affected paths:
    - FISS/INDEX.md

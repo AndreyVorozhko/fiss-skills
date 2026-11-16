@@ -41,16 +41,17 @@ This skill operates strictly on an **existing FISS intellectual space**. If the 
 - **Work Classification Maintenance Invariant:** When discovering a new work class or pattern (FISS-relevant or operational), update `FISS/knowledge/project/work-classification.md` with the work type, description, examples, and classification decision. This enables agents to classify future work correctly.
 - **Three-Phase Git-Committed Transition Gate Invariant (for FISS-Relevant Work Only):** Every transition of the FISS handoff gate for FISS-relevant work MUST be immutably recorded in version control via an atomic Git commit:
   1. **Phase 1: Lock (Gate Closure before Task Implementation):** Before starting substantive work or authoring any implementation commits for a new independent task, transition the handoff record from `synchronized` to `pending` (declaring the new canonical task identity and `task status: in_progress`) and **immediately author an atomic Git commit recording the closed gate** (e.g., `chore(handoff): close transition gate (pending) . T-<id>`). Leaving `fiss synchronization: pending` uncommitted in the working tree across implementation commits is strictly prohibited. From `pending`, continue only the work item already identified there; from `unresolved`, do not start different work until the blocker is resolved. If state or work identity cannot be determined, stop and resolve the ambiguity. Do not mistake continuation for a new task.
-  2. **Phase 2: Prepare (Execution, Context Refresh, Verification & Policy Evaluation):** Substantive implementation proceeds while the gate is closed (`pending`). Upon concluding implementation:
+  2. **Phase 2: Prepare (Execution, Context Refresh, Verification & Outcome Staging):** Substantive implementation proceeds while the gate is closed (`pending`). Upon concluding implementation:
      - Conduct the mandatory 7-point context refresh audit (subject knowledge, project knowledge, ADRs, risks, open questions, subject terminology, project terminology) and integrate durable outcomes.
      - Execute deterministic verification via `fiss-lint --strict .`.
      - Stage/record all classified outcomes in the handoff artifact (`Capture here`, `Delegate`, `No persistence`).
-     - **Gate Release Policy Check:** Inspect applicable project overrides (`FISS/overrides/`, e.g. `FISS/overrides/handoff.md`) or workflow documentation for gate authorization requirements:
-       - *If human/external confirmation is required:* Author an atomic Git commit recording the prepared outcomes and refreshed context while **retaining `fiss synchronization: pending`** (e.g. `chore(handoff): prepare context refresh and outcomes (pending confirmation) . T-<id>`), provide the requested review surface to the operator, and halt. Do NOT transition to `synchronized` until explicit confirmation is received.
-       - *If autonomous release is permitted (default when no approval gate is declared and all checks pass):* Proceed directly to Phase 3.
-  3. **Phase 3: Release (Gate Opening upon Authorization):** Once authorized (or autonomously if permitted by project policy):
+     - **Author an atomic Git commit recording the prepared outcomes while retaining `fiss synchronization: pending`** (e.g. `chore(handoff): prepare context refresh and outcomes (pending confirmation) . T-<id>`).
+     - **Default Gate Release Policy (Human Authority Invariant):** The human operator holds ultimate responsibility for task acceptance. By default, **human confirmation is REQUIRED before transitioning to `synchronized`**. Present the completion summary / review surface to the operator and halt. Do NOT transition to `synchronized` (Phase 3) autonomously.
+     - *Autonomous Release Exception:* Permitted ONLY if an explicit project override (`FISS/overrides/`, e.g. `FISS/overrides/handoff.md`) or workflow documentation explicitly declares autonomous gate release for this work class.
+  3. **Phase 3: Release (Gate Opening upon Human Authorization or Manual Action):**
+     - Triggered ONLY when explicit human confirmation/command is given to close the gate and conclude the task (or performed manually by the user, or under an explicit autonomous override):
      - Transition the handoff record to `fiss synchronization: synchronized` and `task status: completed`.
-     - **Immediately author an atomic Git commit recording the opened gate** (e.g., `chore(handoff): open transition gate (synchronized) . T-<id>`).
+     - **Immediately author an atomic Git commit recording the opened gate** (e.g., `chore(handoff): open transition gate (fiss synchronization: synchronized) . T-<id>`).
 - **Principle 6 Maintenance Invariant (for FISS-Relevant Work):** A completed task that produced FISS-relevant outcomes remains `pending` until all 7 context refresh dimensions are audited, durable outcomes captured or delegated, no-persistence classifications justified, and fresh evidence from `fiss-lint --strict` confirms zero defects. Operational work that produced no FISS-relevant outcomes leaves the synchronization state unchanged and does not require the 7-point audit or gate transitions.
 - Mechanical verification of the intellectual space is delegated to `fiss-lint` (or `fiss-validate`). `fiss-maintain` MUST NOT perform manual link-by-link checking or duplicate linter rules; before declaring a space synchronized, run `fiss-lint --strict` (or `fiss-validate`) to obtain fresh observable verification evidence.
 
@@ -105,14 +106,16 @@ fiss synchronization: pending | synchronized | unresolved
        |                                  v
        |                     Phase 2 (Prepare): outcomes staged & fiss-lint clean
        |                                  |
-       |                [Gate Policy Check: requires human confirmation?]
+       |                     [GIT COMMIT: Prepared State (pending)]
+       |                                  |
+       |                [Gate Release Policy: Human confirmation required (default)]
        |                      /                                    \
-       |              YES (Policy Override)                     NO (Autonomous)
+       |              DEFAULT (Human Decision)               EXPLICIT OVERRIDE (Autonomous)
        |                    /                                        \
-       |       author "prepare" commit;                               \
-       |       keep pending; await approval                            \
+       |        await operator verification                           \
+       |        and explicit closing command                           \
        |                   |                                            |
-       |           [Human Confirmation]                                 |
+       |           [Human Command / Acceptance]                         |
        |                   \                                            /
        |                    v                                          v
        +---------------- Phase 3 (Release): record synchronized (GIT COMMIT: Gate Opened)
@@ -148,18 +151,17 @@ fiss synchronization: pending | synchronized | unresolved
 - **Integrate:** Integrate identified outcomes using specialized skills or `fiss-maintain`.
 - **Verify:** Run `fiss-lint --strict .` to prove zero mechanical defects.
 - **Stage Outcomes:** Document classified outcomes in the handoff record (`Capture here`, `Delegate`, `No persistence`).
-- **Gate Release Policy Check:**
-  - Check `FISS/overrides/` (e.g. `FISS/overrides/handoff.md`) or project workflow docs:
-  - *If human/external confirmation is required:* Author an atomic commit recording outcomes while retaining `pending`:
-    ```bash
-    git add FISS/state/fiss-handoff.md FISS/
-    git commit -m "chore(handoff): prepare context refresh and outcomes (pending confirmation) . T-<id>"
-    ```
-    Present the review surface to the operator and await explicit confirmation.
-  - *If autonomous release is permitted:* Proceed directly to Phase 3.
+- **Commit Prepared State:** Author an atomic Git commit recording outcomes while retaining `pending`:
+  ```bash
+  git add FISS/state/fiss-handoff.md FISS/
+  git commit -m "chore(handoff): prepare context refresh and outcomes (pending confirmation) . T-<id>"
+  ```
+- **Gate Release Policy (Human Authority Invariant):**
+  - **Standard Default:** Human confirmation is REQUIRED before transitioning to `synchronized`. Present the review surface / summary to the operator and halt. Do NOT open the gate autonomously.
+  - **Autonomous Exception:** Proceed directly to Phase 3 ONLY if an explicit project override (`FISS/overrides/handoff.md`) or workflow documentation explicitly declares autonomous gate release.
 
-#### Phase 3: Release (Gate Opening)
-- **Trigger:** Verification passed and required authorization received (or autonomous release permitted).
+#### Phase 3: Release (Gate Opening upon Human Authorization or Manual Action)
+- **Trigger:** Explicit instruction from the operator to close the gate / accept the task, manual user commit, or explicit autonomous override.
 - **Action:** Update handoff artifact (`task status: completed`, `fiss synchronization: synchronized`).
 - **Commit:** **Author the concluding atomic Git commit**:
   ```bash
@@ -267,10 +269,10 @@ Choose verification based on the affected invariants and delegate mechanical che
    - Verify that all durable outcomes are explicitly classified (`Capture here`, `Delegate`, `No persistence`) per the Principle 6 continuity mechanism.
    - Verify precedence, applicability, and semantic risk when overrides were changed.
 3. **Gate Release Policy Evaluation:**
-   - If project policy requires human confirmation, retain `pending`, commit prepared state, present review surface, and await operator approval.
-   - If autonomous release is permitted, author Phase 3 commit (`synchronized`).
+   - By default, retain `pending`, commit prepared state, present review surface / summary, and await operator instruction.
+   - If explicit autonomous release override applies, author Phase 3 commit (`synchronized`).
 
-Only after fresh command output from `fiss-lint` confirms zero defects and all outcomes are classified may you report `SYNCHRONIZED`. Otherwise report `UNRESOLVED` (or `PENDING_CONFIRMATION` when awaiting human confirmation); this blocks the next task by default.
+Only after fresh command output from `fiss-lint` confirms zero defects and all outcomes are classified may you report `SYNCHRONIZED`. When awaiting human confirmation (standard default), report `PENDING_CONFIRMATION`; this preserves continuity and keeps the handoff gate locked until the operator accepts the task.
 
 Report format:
 
@@ -279,7 +281,7 @@ Work classification: FISS-relevant | operational
 Synchronization: synchronized | pending (awaiting confirmation) | unresolved | unchanged (operational)
 FISS conformance: verified | not verified | failed
 FISS change: applied | not required | blocked
-Gate release policy: autonomous | human confirmation required (<override path>) | not applicable (operational)
+Gate release policy: human confirmation required (default) | autonomous (explicit override) | not applicable (operational)
 Evidence: commands/checks (e.g. fiss-lint --strict), affected paths, and relevant results
 ```
 

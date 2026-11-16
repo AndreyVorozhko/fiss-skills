@@ -69,7 +69,7 @@ Standard FISS requires that useful context changes are timely captured and prese
    - **Phase 2: Prepare (`pending` outcomes commit):** Context is refreshed across 7 dimensions (subject/project knowledge, ADRs, risks, open questions, glossaries) and verified via `fiss-lint --strict`.
    - **Phase 3: Release (`synchronized` commit):** The gate is opened once authorized.
 2. Formulating the **7-Point Context Refresh Checklist** in project workflow or bootstrap context.
-3. Enabling project-specific **Gate Authorization Policies** (autonomous release vs. human confirmation via `FISS/overrides/handoff.md`).
+3. Establishing the safe default **Gate Authorization Policy** (human confirmation required before transitioning to `synchronized`, with autonomous release available only via explicit override).
 
 ### 3. Non-Intrusive Integration with External Trackers
 `fiss-init` respects external issue trackers (GitHub Issues, Taiga, Jira, Linear). It configures the handoff representation as a bridge recording *synchronization state*, not as a competing tracker. Canonical task IDs are referenced, never duplicated.

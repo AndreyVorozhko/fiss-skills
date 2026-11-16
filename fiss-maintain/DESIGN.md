@@ -62,16 +62,15 @@ To guarantee auditability, eliminate working-tree drift, and support flexible go
    - This provides an immutable timeline of when a task assumed control of the space and prevents uncommitted state drift across branches or developer checkouts.
    - Leaving `pending` uncommitted across task execution is prohibited.
 
-2. **Phase 2: Prepare (Execution, Refresh, Verification & Policy Evaluation)**
+2. **Phase 2: Prepare (Execution, Refresh, Verification & Outcome Staging)**
    - All 7 context dimensions are audited and integrated into FISS.
    - Deterministic verification (`fiss-lint --strict`) proves zero defects.
    - Classified outcomes (`Capture here`, `Delegate`, `No persistence`) are documented in the handoff record.
-   - **Gate Release Policy Check**: The skill checks project overrides (`FISS/overrides/`, e.g. `FISS/overrides/handoff.md`) or workflow documentation.
-     - *If human confirmation is required:* The agent commits the prepared state while holding `fiss synchronization: pending`, presents the review surface (e.g. Human Review Surface) to the user, and halts until confirmation is given.
-     - *If autonomous release is permitted:* The agent proceeds directly to Phase 3.
+   - The prepared state is committed to Git while retaining `fiss synchronization: pending`.
+   - **Gate Release Policy**: By default, human confirmation is REQUIRED before transitioning to `synchronized`. The agent presents the completion summary / review surface to the operator and halts. Autonomous release is strictly an explicit override, not an unstated default.
 
 3. **Phase 3: Release (Gate Opening Commit)**
-   - Upon receiving required authorization (or autonomously when permitted), the transition to `fiss synchronization: synchronized` is committed to Git, opening the gate for subsequent tasks.
+   - Upon receiving explicit operator command / acceptance (or manually by user, or under an explicit autonomous override), the transition to `fiss synchronization: synchronized` is committed to Git, opening the gate for subsequent tasks.
 
 ---
 

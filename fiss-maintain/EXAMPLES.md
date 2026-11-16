@@ -6,9 +6,9 @@ Read this file when a maintenance case is ambiguous, when configuring the three-
 
 ---
 
-## Example 1: Three-Phase Git-Committed Gate Lifecycle (Human Confirmation Policy)
+## Example 1: Three-Phase Git-Committed Gate Lifecycle (Standard Human Confirmation Flow)
 
-In a project where `FISS/overrides/handoff.md` mandates human confirmation before opening the gate:
+Standard default flow: human operator holds ultimate acceptance responsibility and explicitly confirms task completion before opening the gate:
 
 ### Phase 1: Lock (Before Starting Task Implementation)
 1. Update `FISS/state/fiss-handoff.md`:
@@ -74,13 +74,13 @@ In a project where `FISS/overrides/handoff.md` mandates human confirmation befor
 
 ---
 
-## Example 2: Three-Phase Gate Lifecycle (Standard Autonomous Flow)
+## Example 2: Three-Phase Gate Lifecycle with Autonomous Release Override
 
-In a project without human confirmation overrides:
+In a project with an explicit override in `FISS/overrides/handoff.md` declaring autonomous gate release:
 
 1. **Phase 1 (Lock):** Update `fiss-handoff.md` to `pending` and author lock commit.
 2. **Implementation:** Author code and tests.
-3. **Phase 2 (Prepare):** Audit 7 context dimensions, verify via `fiss-lint --strict .`, stage outcomes in `fiss-handoff.md`. Evaluates gate release policy $\rightarrow$ autonomous release permitted.
+3. **Phase 2 (Prepare):** Audit 7 context dimensions, verify via `fiss-lint --strict .`, stage outcomes in `fiss-handoff.md`. Evaluates gate release policy $\rightarrow$ explicit autonomous override detected.
 4. **Phase 3 (Release):** Update `fiss-handoff.md` to `synchronized` and `task status: completed`, author concluding release commit:
    ```bash
    git add FISS/

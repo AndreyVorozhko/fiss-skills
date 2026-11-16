@@ -34,8 +34,8 @@ Once the initial space is verified and synchronized, subsequent Day 2 operations
    - **Clarification for FISS v1.0.0:** The three-phase handoff gate protocol and 7-point context refresh audit apply ONLY to FISS-relevant work (work that changes information, rules, state, or relationships that the intellectual space represents and preserves). Operational work (work that uses the intellectual space as context without changing what it represents) leaves the synchronization state unchanged and does not require gate transitions or the 7-point audit.
    - The three-phase Git-committed handoff gate protocol for FISS-relevant work:
      - **Phase 1 (Lock):** Closing the gate with an atomic Git commit (`fiss synchronization: pending`) before starting task implementation;
-     - **Phase 2 (Prepare):** Capturing/refreshing durable context across 7 dimensions (subject knowledge, project knowledge, ADRs, risks, open questions, subject terminology, project terminology), verifying with `fiss-lint --strict`, and checking gate release policy;
-     - **Phase 3 (Release):** Opening the gate with an atomic Git commit (`fiss synchronization: synchronized`) once authorized (autonomously or upon required human/external confirmation).
+     - **Phase 2 (Prepare):** Capturing/refreshing durable context across 7 dimensions (subject knowledge, project knowledge, ADRs, risks, open questions, subject terminology, project terminology), verifying with `fiss-lint --strict`, staging classified outcomes in handoff, and committing prepared state while retaining `pending`;
+     - **Phase 3 (Release):** Opening the gate with an atomic Git commit (`fiss synchronization: synchronized`) upon explicit human authorization/acceptance (or autonomous override if configured).
    - Scaffolding the handoff artifact with the three outcome classifications (`Capture here`, `Delegate`, `No persistence`).
    - An explicit notation that gate transitions and 7-point audit apply only to FISS-relevant work.
    - An explicit notification to the user in the initialization report.
@@ -145,8 +145,8 @@ Check whether the project specifies a custom handoff gate or context refresh pro
 1. **Document Workflow Protocol:** In project workflow documentation (e.g., `FISS/knowledge/project/workflow.md` or directly in `FISS/BOOTSTRAP.md`), record:
    - **The Three-Phase Git-Committed Gate Protocol:**
      - **Phase 1 (Lock):** Before starting substantive implementation commits, transition handoff to `pending` and commit immediately (`chore(handoff): close transition gate (pending)`).
-     - **Phase 2 (Prepare):** During work, capture outcomes across 7 dimensions (subject/project knowledge, ADRs, risks, open questions, glossaries); verify with `fiss-lint --strict`; stage classified outcomes in handoff; check gate release policy.
-     - **Phase 3 (Release):** Upon authorization (autonomous or human confirmation per project policy), transition to `synchronized` and commit (`chore(handoff): open transition gate (synchronized)`).
+     - **Phase 2 (Prepare):** During work, capture outcomes across 7 dimensions (subject/project knowledge, ADRs, risks, open questions, glossaries); verify with `fiss-lint --strict`; stage classified outcomes in handoff; commit prepared state retaining `pending` (`chore(handoff): prepare context refresh and outcomes (pending confirmation)`).
+     - **Phase 3 (Release):** Upon explicit operator confirmation/acceptance, transition to `synchronized` and commit (`chore(handoff): open transition gate (synchronized)`).
    - **The 7-Point Pre-Synchronization Audit Checklist:**
      1. New subject knowledge (domain rules, facts, constraints)
      2. New project knowledge (technical facts, architectural patterns, conventions)
@@ -156,8 +156,8 @@ Check whether the project specifies a custom handoff gate or context refresh pro
      6. New subject terminology (domain glossary entries)
      7. New project terminology (code/architecture glossary entries)
 2. **Document Gate Authorization Policy:**
-   - If the project requires human confirmation before opening the gate (e.g. via Human Review Surface or operator approval), create an override document (e.g. `FISS/overrides/handoff.md`) and register it in `FISS/overrides/INDEX.md`.
-   - If the project permits autonomous opening by default, note this standard behavior.
+   - Standard default policy: Human confirmation is REQUIRED before gate release. The human operator holds ultimate responsibility for task acceptance.
+   - If the project requires autonomous release, an explicit override document (e.g. `FISS/overrides/handoff.md`) must be declared.
 
 ### Step 4: Configure Agent Entry Points
 
@@ -199,7 +199,7 @@ Initialization: initialized
 FISS conformance: verified (fiss-lint --strict: clean)
 Handoff representation: <resolved path, e.g. FISS/state/fiss-handoff.md>
 Principle 6 continuity mechanism: established (<documentation path>) | custom
-Gate release policy: autonomous | human confirmation required (<override path>)
+Gate release policy: human confirmation required (default) | autonomous (<override path>)
 Evidence: fiss-lint --strict . (exit code 0: clean)
 Affected paths:
 - FISS/INDEX.md
