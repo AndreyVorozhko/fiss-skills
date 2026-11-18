@@ -106,7 +106,7 @@ fiss-lint --format json .
 ```markdown
 ### [FINDING-04a] FISS-SEM-CONTINUOUS-001: Missing Operational Context Maintenance Mechanism
 - **Source**: fiss-validate (semantic)
-- **Determination**: WARNING
+- **Determination**: ADVISORY
 - **Severity**: WARNING
 - **Principle**: Continuous
 - **Location**: `FISS/state/fiss-handoff.md:6`
@@ -229,7 +229,7 @@ fiss-lint --format json .
 ```markdown
 ### [FINDING-12] FISS-SEM-CONT-001: Missing Handoff Gate Closure Rule
 - **Source**: fiss-validate (semantic)
-- **Determination**: WARNING
+- **Determination**: ADVISORY
 - **Severity**: WARNING
 - **Principle**: Continuous
 - **Location**: `FISS/knowledge/project/workflow.md:140`
@@ -244,7 +244,7 @@ fiss-lint --format json .
 ```markdown
 ### [FINDING-13] FISS-SEM-CONT-002: Bypassed Handoff Transition Gate
 - **Source**: fiss-validate (semantic)
-- **Determination**: WARNING
+- **Determination**: ADVISORY
 - **Severity**: WARNING
 - **Principle**: Continuous
 - **Location**: `FISS/state/fiss-handoff.md:4`

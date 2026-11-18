@@ -34,8 +34,8 @@ $$\text{Concept} \longrightarrow \text{Source} \longrightarrow \text{Adaptation}
 - **Adaptation:**
   - Updated Continuous and Handoff Boundary invariant (invariant 7) to verify work classification taxonomy existence
   - Added checks for `FISS/knowledge/project/work-classification.md` (or equivalent)
-  - Added determination: `WARNING: Missing Work Classification Taxonomy`
-  - Added determination: `WARNING: Handoff Gate Overapplied to Operational Work`
+  - Added determination: `ADVISORY: Missing Work Classification Taxonomy`
+  - Added determination: `ADVISORY: Handoff Gate Overapplied to Operational Work`
   - Verify that gate transitions apply only to FISS-relevant work
   - Detect overapplication of gate to operational work that produced no FISS-relevant outcomes
   - Update remedy hints to recommend work-classification.md creation and clarify gate scope
@@ -169,7 +169,7 @@ $$\text{Concept} \longrightarrow \text{Source} \longrightarrow \text{Adaptation}
 
 - **Concept:** Auditing whether the repository defines an observable operational mechanism, workflow gate, or policy for timely capturing useful context changes (Principle Continuous), and synthesizing contextual remediation recommendations based on project artifacts.
 - **Source:** [FISS specification](https://fiss.vorozhko.ru/llms.txt) (Principle 5: Continuous), project incident analysis (silent drift when handoffs were mechanically set to `synchronized` without running maintenance), and [superpowers verification-before-completion](https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md).
-- **Adaptation:** Added semantic check `FISS-CONTINUOUS-MECH` to Stage 3 of `SKILL.md`, expanded Invariant 7, and updated the 7C operationalization matrix in `DESIGN.md`. If a project lacks a documented workflow gate, transition checklist, or override rule ensuring knowledge synchronization before task completion, the validator emits `WARNING` (or `ADVISORY`). Crucially, the validator analyzes the project's existing structure (presence of `workflow.md`, `overrides/`, `AGENTS.md`, task handoffs, or available agent skills) and tailors its `Remedy Hint` to the specific project context.
+- **Adaptation:** Added semantic check `FISS-CONTINUOUS-MECH` to Stage 3 of `SKILL.md`, expanded Invariant 7, and updated the 7C operationalization matrix in `DESIGN.md`. If a project lacks a documented workflow gate, transition checklist, or override rule ensuring knowledge synchronization before task completion, the validator emits `ADVISORY` (with severity `WARNING`). Crucially, the validator analyzes the project's existing structure (presence of `workflow.md`, `overrides/`, `AGENTS.md`, task handoffs, or available agent skills) and tailors its `Remedy Hint` to the specific project context.
 - **Rationale:** A validator cannot epistemically inspect unwritten thoughts, but it CAN and MUST inspect whether the project has established an operational process or gate to capture them. Without this check, validators suffer from "Mechanism Blindness" and provide false reassurance of Continuous compliance while the intellectual space drifts.
 - **Decision:** Implemented in `SKILL.md` (Invariant 7, Stage 3 Check 7, Reporting Contract), `DESIGN.md` (Sections 3 and 4), `EXAMPLES.md` (`FISS-CONTINUOUS-001`), `GOTCHAS.md` (Gotcha 6), and `META.md`.
 

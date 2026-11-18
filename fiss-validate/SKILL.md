@@ -185,12 +185,12 @@ Evaluate qualitative properties requiring contextual comprehension. Express find
      - **Bypassed / Uncommitted Gate:** An active FISS-relevant task is in progress, but the handoff artifact is uncommitted or dirty in the working tree, or Git history reveals FISS-relevant tasks transitioning directly between `synchronized` states without an observable committed `pending` checkpoint. (Note: a task committed in `pending` with staged Phase 2 outcomes awaiting human confirmation is standard, conforming behavior).
      - **Unanchored Context Refresh:** FISS-relevant tasks are closed or declared `synchronized` without any classification of outcomes (`Capture here`, `Delegate`, `No persistence`) or without documented 7-point audit checks.
      - **Missing Knowledge Maintenance Directives:** Neither `workflow.md`, `overrides/`, `BOOTSTRAP.md`, nor `AGENTS.md` prescribes an operational knowledge synchronization step for FISS-relevant work (such as invoking `fiss-maintain` or specialized refresh skills).
-   - Determinations:
-     - Absence of work classification taxonomy $\longrightarrow$ `WARNING: Missing Work Classification Taxonomy (FISS v1.0.0)`.
-     - Absence of a documented rule requiring the handoff gate closure commit before FISS-relevant task work $\longrightarrow$ `WARNING: Missing Handoff Gate Closure Rule` (or `FAILED: Unanchored Handoff Protocol` when strict handoff protocol compliance is evaluated).
-     - Gate transitions applied to operational work $\longrightarrow$ `WARNING: Handoff Gate Overapplied to Operational Work`.
-     - Bypassed or uncommitted handoff gate in Git history for FISS-relevant work $\longrightarrow$ `WARNING: Bypassed Handoff Transition Gate`.
-     - Absence of an operational context refresh mechanism for FISS-relevant work $\longrightarrow$ `ADVISORY: Missing Continuous Context Maintenance Mechanism`.
+    - Determinations:
+      - Absence of work classification taxonomy $\longrightarrow$ `ADVISORY: Missing Work Classification Taxonomy (FISS v1.0.0)`.
+      - Absence of a documented rule requiring the handoff gate closure commit before FISS-relevant task work $\longrightarrow$ `ADVISORY: Missing Handoff Gate Closure Rule` (or `FAILED: Unanchored Handoff Protocol` when strict handoff protocol compliance is evaluated).
+      - Gate transitions applied to operational work $\longrightarrow$ `ADVISORY: Handoff Gate Overapplied to Operational Work`.
+      - Bypassed or uncommitted handoff gate in Git history for FISS-relevant work $\longrightarrow$ `ADVISORY: Bypassed Handoff Transition Gate`.
+      - Absence of an operational context refresh mechanism for FISS-relevant work $\longrightarrow$ `ADVISORY: Missing Continuous Context Maintenance Mechanism`.
    - **Context-Aware Remedy Hint Synthesis:** The validator MUST tailor its remedy hint to the project's existing structure and available toolchain:
      - *If missing work classification:* Recommend creating `FISS/knowledge/project/work-classification.md` using `fiss-init` or `fiss-maintain` with project-specific work types and concrete examples distinguishing FISS-relevant from operational work.
      - *If missing gate closure rule:* Recommend adding an explicit rule in `knowledge/project/workflow.md`, `overrides/`, or `BOOTSTRAP.md` mandating an atomic Git commit `chore(handoff): close transition gate (fiss synchronization: pending)` before FISS-relevant task code is authored, and clarifying that operational work bypasses gate transitions.
@@ -222,7 +222,7 @@ Every validation run MUST conclude with a standardized report:
 - **Semantic Conformance (7C)**: VERIFIED | FAILED | UNRESOLVED
 - **Space-wide Conformance**: VERIFIED | FAILED | UNRESOLVED | NOT EVALUATED (Bounded Scope)
 - **Continuous Discoverability**: VERIFIED | FAILED | UNRESOLVED
-- **Continuous Maintenance Mechanism**: VERIFIED | WARNING | ADVISORY | NOT EVALUATED
+- **Continuous Maintenance Mechanism**: VERIFIED | FAILED | ADVISORY | NOT EVALUATED
 - **Total Findings**: <N> (Mechanical: <n>, Semantic: <n>)
 - **Surveyed But Uninspected**: <list of out-of-scope areas or "None">
 
