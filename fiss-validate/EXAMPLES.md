@@ -1,257 +1,274 @@
 # Examples
 
-## Reading Contract
+> **File status:** Illustrative diagnostic examples. Adds no normative requirements beyond `SKILL.md`.
 
-Read this file when encountering edge cases in finding formulation, scoping syntax, or formatting diagnostic reports. Skip it during routine execution when `SKILL.md` directly determines the action. These examples illustrate the contract and add no normative requirements.
+## 0. `fiss-lint` v1.0.0 Output and Mapping
 
----
-
-## 0. fiss-lint Mechanical Execution and Output Mapping
-
-`fiss-validate` autonomously provisions and invokes `fiss-lint` for all deterministic checks:
-
-```bash
-fiss-lint --format json .
-```
-
-### Raw `fiss-lint` Output Example
+`fiss-validate` invokes `fiss-lint --format json .` (after confirming availability or obtaining explicit user confirmation before installing):
 
 ```json
-[
-  {
-    "file": "FISS/knowledge/INDEX.md",
-    "line": 15,
-    "rule": "FISS-R004",
-    "severity": "error",
-    "message": "Index link 'project/architecture.md' does not resolve to an existing file"
-  },
-  {
-    "file": "FISS/knowledge/security/INDEX.md",
-    "line": 1,
-    "rule": "FISS-R009",
-    "severity": "error",
-    "message": "Composite area 'FISS/knowledge/security/' is unreachable from FISS/INDEX.md"
+{
+  "issues": [
+    {
+      "rule_id": "FISS-R006",
+      "severity": "ERROR",
+      "file": "FISS/knowledge/INDEX.md",
+      "line": 15,
+      "message": "Index link 'project/architecture.md' does not resolve to an existing file"
+    },
+    {
+      "rule_id": "FISS-R008",
+      "severity": "ERROR",
+      "file": "FISS/knowledge/security/INDEX.md",
+      "line": 1,
+      "message": "Composite area 'FISS/knowledge/security/' is unreachable from FISS/INDEX.md"
+    },
+    {
+      "rule_id": "FISS-R017",
+      "severity": "WARNING",
+      "file": "FISS/knowledge/project/large-notes.md",
+      "line": 1,
+      "message": "Markdown file exceeds recommended 32 KiB size limit"
+    }
+  ],
+  "summary": {
+    "version": "1.0.0",
+    "errors": 2,
+    "warnings": 1,
+    "total": 3
   }
-]
+}
 ```
 
-`fiss-validate` parses this JSON array directly into Level 1 findings (`FAILED` or `ADVISORY`), extracts verbatim quotes from the target files, and pairs each issue with standard remedies before performing its cognitive semantic audit.
+Mapping: `ERROR` -> `Determination: FAILED, Severity: ERROR`; `WARNING` (`FISS-R011`, `FISS-R017`) -> `Determination: ADVISORY, Severity: WARNING` (does not fail FISS conformance unless `--strict` is requested).
 
 ---
 
-## 1. Concrete Diagnostic Findings Across 7C
+## 1. Concrete Diagnostic Findings
 
-### FISS-R002: Missing Mandatory Root Bootstrap (Compact & Continuous)
+### `FISS-R002`: Missing Mandatory Root Bootstrap
 
 ```markdown
 ### [FINDING-01] FISS-R002: Missing Root Bootstrap Document
-- **Source**: fiss-lint CLI (mechanical)
+- **Origin**: Mechanical (fiss-lint)
 - **Determination**: FAILED
 - **Severity**: ERROR
 - **Principle**: Continuous
 - **Location**: `FISS/INDEX.md:12`
 - **Quote**: `[Getting Started](start.md)`
-- **Evidence**: `FISS/BOOTSTRAP.md` does not exist on disk, and root `INDEX.md` lacks a link requiring bootstrap reading before work.
-- **Rule**: FISS normative specification requires both `FISS/INDEX.md` and `FISS/BOOTSTRAP.md` at root.
-- **Remedy Hint**: Create `FISS/BOOTSTRAP.md` defining project orientation and link it from `FISS/INDEX.md` with a read condition requiring it before any task.
+- **Evidence**: `FISS/BOOTSTRAP.md` does not exist on disk.
+- **Rule**: FISS v1.0.0 requires both `FISS/INDEX.md` and `FISS/BOOTSTRAP.md`.
+- **Remedy Hint**: Invoke `fiss-init` (or `fiss-maintain`) to create `FISS/BOOTSTRAP.md` and link it from `FISS/INDEX.md` with `Read when:` requiring it before work.
 ```
 
-### FISS-R004: Broken Index Navigation Link (Continuous)
+### `FISS-R005`: Missing `Read when:` Marker
 
 ```markdown
-### [FINDING-02] FISS-R004: Unresolvable Index Navigation Link
-- **Source**: fiss-lint CLI (mechanical)
-- **Determination**: FAILED
-- **Severity**: ERROR
-- **Principle**: Continuous
-- **Location**: `FISS/knowledge/INDEX.md:15`
-- **Quote**: `[System Architecture](project/architecture.md)`
-- **Evidence**: Target file `FISS/knowledge/project/architecture.md` does not exist on filesystem.
-- **Rule**: Every index link MUST resolve to an existing physical target.
-- **Remedy Hint**: Correct the relative path or invoke `fiss-maintain` to place the intended target.
-```
-
-### FISS-R009: Unreachable Used Area (Continuous Discoverability)
-
-```markdown
-### [FINDING-03] FISS-R009: Unreachable Used Area
-- **Source**: fiss-lint CLI (mechanical)
-- **Determination**: FAILED
-- **Severity**: ERROR
-- **Principle**: Continuous
-- **Location**: `FISS/knowledge/security/INDEX.md:1`
-- **Quote**: `# Security`
-- **Evidence**: Composite area `FISS/knowledge/security/` has zero incoming navigation links from `FISS/INDEX.md` or any intermediate index.
-- **Rule**: Every used area MUST be reachable from `FISS/INDEX.md` through indexes.
-- **Remedy Hint**: Add an entry for `security/INDEX.md` into `FISS/knowledge/INDEX.md` with an appropriate read condition.
-```
-
-### FISS-SEM-REACH-002: Unindexed Standalone Markdown File (Continuous Diagnostic Signal)
-
-```markdown
-### [FINDING-04] FISS-SEM-REACH-002: Unindexed Markdown File
-- **Source**: fiss-validate (semantic)
-- **Determination**: ADVISORY
-- **Severity**: INFO
-- **Principle**: Continuous
-- **Location**: `FISS/knowledge/project/draft-notes.md:1`
-- **Quote**: `# Draft Notes on Caching`
-- **Evidence**: File exists on disk within `FISS/` but is not referenced by any index and is not declared as a used area.
-- **Rule**: This is a diagnostic signal only when the file's role cannot be established. FISS does not make every standalone Markdown file an area merely because it exists.
-- **Remedy Hint**: If this document is an active used area, link it from `FISS/knowledge/project/INDEX.md`; if it is a scratch note, archive it outside `FISS/`.
-```
-
-### FISS-SEM-CONTINUOUS-001: Missing Operational Mechanism for Continuous Context Maintenance (Continuous)
-
-```markdown
-### [FINDING-04a] FISS-SEM-CONTINUOUS-001: Missing Operational Context Maintenance Mechanism
-- **Source**: fiss-validate (semantic)
-- **Determination**: ADVISORY
-- **Severity**: WARNING
-- **Principle**: Continuous
-- **Location**: `FISS/state/fiss-handoff.md:6`
-- **Quote**: `fiss synchronization: synchronized`
-- **Evidence**: The project marks synchronization state as `synchronized`, but neither `FISS/knowledge/project/workflow.md`, `FISS/overrides/`, nor `FISS/BOOTSTRAP.md` defines an operational mechanism, handoff gate, or audit checklist to capture durable context changes before setting synchronized.
-- **Rule**: Principle Continuous mandates that useful context changes must be timely captured into the intellectual space. When handoff states are managed, an observable workflow gate or protocol MUST govern when and how knowledge refresh occurs.
-- **Remedy Hint**: Context analysis indicates this repository uses a multi-stage task lifecycle in `FISS/knowledge/project/workflow.md` and tracks operational state in `FISS/state/fiss-handoff.md`. Propose:
-  1. Add an explicit "Handoff Gate & Intellectual Space Refresh" stage to `FISS/knowledge/project/workflow.md` requiring a 7-point audit (subject knowledge, project knowledge, ADRs, risks, open questions, subject terms, project terms) before closing tasks;
-  2. Require structured outcome classification (`Capture here`, `Delegate`, `No persistence`) in `fiss-handoff.md` and invocation of `fiss-maintain` before declaring `synchronized`.
-```
-
-
-### FISS-R006: Naked Link in Index (Context-aware)
-
-```markdown
-### [FINDING-05] FISS-R006: Missing Read Condition
-- **Source**: fiss-lint CLI (mechanical)
+### [FINDING-02] FISS-R005: Missing Read Condition Marker
+- **Origin**: Mechanical (fiss-lint)
 - **Determination**: FAILED
 - **Severity**: ERROR
 - **Principle**: Context-aware
 - **Location**: `FISS/knowledge/INDEX.md:18`
 - **Quote**: `- [Database Schema](database.md)`
-- **Evidence**: Index link is listed without any accompanying text specifying when or by whom it should be read.
-- **Rule**: Every index link MUST have a read condition defining situational applicability.
-- **Remedy Hint**: Add a second line: `  Read when: modifying persistence models or running migrations.`
+- **Evidence**: Navigation entry lacks the required two-line indented `Read when:` line.
+- **Rule**: Every entry in any `INDEX.md` MUST use `- [Title](target)` followed by indented `Read when: <non-empty condition>`.
+- **Remedy Hint**: Add `  Read when: modifying persistence models or running migrations.` immediately below the link.
 ```
 
-### FISS-SEM-READ-002: Vague or Degenerate Read Condition (Context-aware)
+### `FISS-R006`: Broken Local Link
 
 ```markdown
-### [FINDING-06] FISS-SEM-READ-002: Vague Read Condition
-- **Source**: fiss-validate (semantic)
-- **Determination**: ADVISORY
-- **Severity**: WARNING
-- **Principle**: Context-aware
-- **Location**: `FISS/knowledge/INDEX.md:22`
-- **Quote**: `- [Coding Style](style.md) — Useful document for developers.`
-- **Evidence**: Read condition lacks a situational trigger, role, or phase criteria.
-- **Rule**: Read conditions SHOULD provide clear criteria for context selection.
-- **Remedy Hint**: Refine the second line to specify a trigger, for example `  Read when: writing or refactoring TypeScript code.`
+### [FINDING-03] FISS-R006: Unresolvable Index Link
+- **Origin**: Mechanical (fiss-lint)
+- **Determination**: FAILED
+- **Severity**: ERROR
+- **Principle**: Continuous
+- **Location**: `FISS/knowledge/INDEX.md:15`
+- **Quote**: `- [System Architecture](project/architecture.md)`
+- **Evidence**: Target `FISS/knowledge/project/architecture.md` does not exist.
+- **Rule**: Local index links MUST resolve to an existing `.md` file or `INDEX.md` (no bare directories).
+- **Remedy Hint**: Fix the target path or place the intended document via `fiss-maintain`.
 ```
 
-### FISS-SEM-LEAK-001: Index Content Leakage (Context-first)
+### `FISS-R008`: Unreachable Used Area
 
 ```markdown
-### [FINDING-07] FISS-SEM-LEAK-001: Procedural Code in Index
-- **Source**: fiss-validate (semantic)
-- **Determination**: ADVISORY
-- **Severity**: WARNING
-- **Principle**: Context-first
-- **Location**: `FISS/knowledge/deployment/INDEX.md:34-95`
-- **Quote**: ````bash\n#!/usr/bin/env bash\nset -euo pipefail...````
-- **Evidence**: `INDEX.md` contains a 60-line executable deployment script and detailed manual instructions instead of delegating to a child area.
-- **Rule**: Indexes navigate and select context; they MUST NOT be primary repositories for detailed procedural content.
-- **Remedy Hint**: Extract deployment script and instructions into `deploy-procedure.md` and link it from `INDEX.md`.
+### [FINDING-04] FISS-R008: Unreachable Composite Area
+- **Origin**: Mechanical (fiss-lint)
+- **Determination**: FAILED
+- **Severity**: ERROR
+- **Principle**: Continuous
+- **Location**: `FISS/knowledge/security/INDEX.md:1`
+- **Quote**: `# Security`
+- **Evidence**: Composite area `FISS/knowledge/security/` has zero inbound links from `FISS/INDEX.md`.
+- **Rule**: Every used area MUST be reachable from `FISS/INDEX.md` through indexes.
+- **Remedy Hint**: Link `security/INDEX.md` from `FISS/knowledge/INDEX.md` with a situational `Read when:` condition.
 ```
 
-### FISS-SEM-CLASS-001: Current State Leaking into Durable Knowledge (Classified)
+### `FISS-R016`: HMM Material Missing `Derived from:`
 
 ```markdown
-### [FINDING-08] FISS-SEM-CLASS-001: Sprint State Leakage
-- **Source**: fiss-validate (semantic)
-- **Determination**: ADVISORY
-- **Severity**: WARNING
-- **Principle**: Classified
-- **Location**: `FISS/knowledge/domain/billing.md:88`
-- **Quote**: `TODO: In Sprint 42 we are temporarily disabling PayPal due to API outage.`
-- **Evidence**: Transient operational sprint status is embedded inside durable domain specification.
-- **Rule**: Durable knowledge and current state SHOULD remain distinguishable as different information classes.
-- **Remedy Hint**: Move temporary sprint state to current task notes or `FISS/state/`, keeping `billing.md` focused on invariant domain rules.
-```
-
-### FISS-R013: HMM Material Missing Derivation (Canonical)
-
-```markdown
-### [FINDING-09] FISS-R013: HMM Material Missing Derived Source Links
-- **Source**: fiss-lint CLI (mechanical)
+### [FINDING-05] FISS-R016: HMM Material Missing Derivation Declaration
+- **Origin**: Mechanical (fiss-lint)
 - **Determination**: FAILED
 - **Severity**: ERROR
 - **Principle**: Canonical
 - **Location**: `FISS/human/hmm/architecture-summary.md:3`
 - **Quote**: `# Architecture Overview for Stakeholders`
-- **Evidence**: Document resides in the HMM area but contains no exact `Derived from:` marker followed by Markdown source links.
-- **Rule**: Every HMM material MUST contain `Derived from:` and link to one or more source materials.
-- **Remedy Hint**: Add `Derived from:` followed by direct links, for example `- [System Architecture](../../knowledge/project/architecture.md)`.
+- **Evidence**: Content material in `FISS/human/hmm/` lacks the exact `Derived from:` marker and source links.
+- **Rule**: Every content material in `FISS/human/hmm/` (excluding navigation-only `INDEX.md`) MUST declare `Derived from:` followed by Markdown links.
+- **Remedy Hint**: Add `Derived from:` with relative links, e.g., `- [System Architecture](../../knowledge/project/architecture.md)`.
 ```
 
-### FISS-SEM-CANON-002: Competing Authoritative Sources (Canonical)
+### `FISS-SEM-REACH-001`: Unindexed Standalone Markdown File
 
 ```markdown
-### [FINDING-10] FISS-SEM-CANON-002: Unresolved Competing Sources
-- **Source**: fiss-validate (semantic)
+### [FINDING-06] FISS-SEM-REACH-001: Unindexed Markdown File
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: ADVISORY
+- **Severity**: INFO
+- **Principle**: Continuous
+- **Location**: `FISS/knowledge/project/notes.md:1`
+- **Quote**: `# Notes on Caching`
+- **Evidence**: File resides in `FISS/` with no incoming index links; active-area status is unestablished.
+- **Rule**: Diagnostic signal only until the file's status as an active used area is confirmed.
+- **Remedy Hint**: Link from an enclosing index if active, or move outside `FISS/` if it is a temporary note.
+```
+
+### `FISS-SEM-READ-001`: Vague `Read when:` Condition
+
+```markdown
+### [FINDING-07] FISS-SEM-READ-001: Vague Read Condition
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: ADVISORY
+- **Severity**: WARNING
+- **Principle**: Context-aware
+- **Location**: `FISS/knowledge/INDEX.md:22`
+- **Quote**: `  Read when: useful for developers.`
+- **Evidence**: Condition lacks a situational trigger, role, or lifecycle phase.
+- **Rule**: `Read when:` SHOULD specify concrete selection criteria.
+- **Remedy Hint**: Replace with `  Read when: writing or refactoring TypeScript services.`
+```
+
+### `FISS-SEM-LEAK-001`: Index Content Leakage
+
+```markdown
+### [FINDING-08] FISS-SEM-LEAK-001: Procedural Script in Index
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: ADVISORY
+- **Severity**: WARNING
+- **Principle**: Context-first
+- **Location**: `FISS/knowledge/deployment/INDEX.md:34-95`
+- **Quote**: `#!/usr/bin/env bash`
+- **Evidence**: `INDEX.md` embeds a 60-line deployment script instead of linking to a child document.
+- **Rule**: Indexes navigate and select context rather than store primary procedural content.
+- **Remedy Hint**: Extract the procedure into `deploy-procedure.md` and link it from `INDEX.md`.
+```
+
+### `FISS-SEM-CLASS-001`: Transient State in Durable Knowledge
+
+```markdown
+### [FINDING-09] FISS-SEM-CLASS-001: Sprint State in Domain Knowledge
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: ADVISORY
+- **Severity**: WARNING
+- **Principle**: Classified
+- **Location**: `FISS/knowledge/subject/billing.md:88`
+- **Quote**: `TODO: In Sprint 42 we temporarily disable PayPal due to outage.`
+- **Evidence**: Transient operational status is embedded inside durable domain rules.
+- **Rule**: Durable knowledge and current state SHOULD remain separated.
+- **Remedy Hint**: Move transient status to an external tracker or `FISS/state/`.
+```
+
+### `FISS-SEM-OPART-001`: Operational Artifact Inside `FISS/`
+
+```markdown
+### [FINDING-10] FISS-SEM-OPART-001: Task Execution Plan Stored Inside FISS/
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: FAILED
+- **Severity**: ERROR
+- **Principle**: Classified
+- **Location**: `FISS/state/sprint-42-plan.md:1`
+- **Quote**: `# Sprint 42 Execution Plan and Draft Checklists`
+- **Evidence**: Temporary task-execution plan resides inside `FISS/`. Unlike a dedicated handoff state file (e.g., `FISS/state/fiss-handoff.md`), execution plans and run logs are operational artifacts.
+- **Rule**: Operational artifacts created during task execution MUST NOT be stored inside `FISS/`.
+- **Remedy Hint**: Move execution plans, drafts, and run logs outside `FISS/` (keeping only intellectual space state artifacts like `FISS/state/fiss-handoff.md` inside `FISS/state/`).
+```
+
+### `FISS-SEM-CANON-002`: Competing Authoritative Sources
+
+```markdown
+### [FINDING-11] FISS-SEM-CANON-002: Unresolved Competing Sources
+- **Origin**: Semantic (fiss-validate)
 - **Determination**: UNRESOLVED
 - **Severity**: WARNING
 - **Principle**: Canonical
-- **Location**: `FISS/knowledge/decisions/`
-- **Quote**: `adr-004-auth.md` states JWT tokens are mandatory; `adr-012-session.md` states session cookies are mandatory.
-- **Evidence**: Two conflicting architectural decisions exist without a superseding link or project precedence rule.
-- **Rule**: When sources conflict and no selection rule exists, the conflict requires an explicit project decision; `UNRESOLVED` is not itself a proven normative breach.
-- **Remedy Hint**: Require human architect or maintainer to decide whether ADR-012 supersedes ADR-004 or document the distinction.
+- **Location**: `FISS/state/adr/`
+- **Quote**: `adr-004-auth.md` mandates JWT; `adr-012-session.md` mandates session cookies.
+- **Evidence**: Conflicting decisions exist without a superseding link or `source rule`.
+- **Rule**: Competing sources lacking a selection rule require an explicit project decision.
+- **Remedy Hint**: Request a human decision defining whether ADR-012 supersedes ADR-004 or scoping each decision.
 ```
 
-### FISS-R011: Tool-Named Override Navigation (Composable)
+### `FISS-SEM-OVR-001`: Standalone Project Rule Placed in `FISS/overrides/`
 
 ```markdown
-### [FINDING-11] FISS-R011: Tool-Centric Override Navigation
-- **Source**: fiss-lint CLI (mechanical)
+### [FINDING-12] FISS-SEM-OVR-001: Standalone Project Rule in Overrides
+- **Origin**: Semantic (fiss-validate)
 - **Determination**: FAILED
 - **Severity**: ERROR
 - **Principle**: Composable
-- **Location**: `FISS/overrides/INDEX.md:12`
-- **Quote**: `- [Claude Code Rules](claude-code.md) — Read before using Claude Code`
-- **Evidence**: Override navigation is organized and named by specific skill/tool name rather than by the rule's subject matter.
-- **Rule**: Override navigation MUST be based on the subject of a rule, not on a skill name. An override read condition MUST NOT require a particular skill name.
-- **Remedy Hint**: Re-organize navigation by rule subject using the strict two-line form: `- [Code Review Rules](code-review.md)` followed by `  Read when: conducting automated code reviews.`
+- **Location**: `FISS/overrides/coding-standards.md:1`
+- **Quote**: `# Repository TypeScript Coding Standards`
+- **Evidence**: File defines standalone repository rules without overriding any external skill, tool, or mechanism. *(Note: naming override files after specific skills/tools, e.g., `FISS/overrides/skills/fiss-maintain.md`, IS permitted (`MAY`) under FISS v1.0.0.)*
+- **Rule**: `FISS/overrides/` holds only overrides of external mechanisms, routed via `FISS/overrides/INDEX.md`. Standalone project rules belong in `FISS/knowledge/project/` or `FISS/BOOTSTRAP.md`.
+- **Remedy Hint**: Move `coding-standards.md` to `FISS/knowledge/project/` and link it from the appropriate index.
 ```
 
-### FISS-SEM-CONT-001: Missing Handoff Gate Closure Rule (Continuous)
+### `FISS-SEM-HANDOFF-001`: Handoff Mechanism Described in `FISS/INDEX.md`
 
 ```markdown
-### [FINDING-12] FISS-SEM-CONT-001: Missing Handoff Gate Closure Rule
-- **Source**: fiss-validate (semantic)
+### [FINDING-13] FISS-SEM-HANDOFF-001: Handoff Mechanism Stored in Root Index
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: FAILED
+- **Severity**: ERROR
+- **Principle**: Continuous
+- **Location**: `FISS/INDEX.md:28`
+- **Quote**: `## Handoff Protocol: Update handoff state before starting tasks...`
+- **Evidence**: The project documents its handoff mechanism inside `FISS/INDEX.md` instead of `FISS/BOOTSTRAP.md` or `FISS/knowledge/project/`.
+- **Rule**: Handoff mechanism documentation MUST reside in `FISS/BOOTSTRAP.md` or `FISS/knowledge/project/`, never in `FISS/INDEX.md`.
+- **Remedy Hint**: Move the handoff documentation into `FISS/BOOTSTRAP.md` (or `FISS/knowledge/project/`), keeping only navigation links inside `FISS/INDEX.md`.
+```
+
+### `FISS-SEM-HANDOFF-002`: Normative Handoff Semantics Breach
+
+```markdown
+### [FINDING-14] FISS-SEM-HANDOFF-002: Missing Pending Exit & Deprecated Outcome Label
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: FAILED
+- **Severity**: ERROR
+- **Principle**: Continuous
+- **Location**: `FISS/BOOTSTRAP.md:42`
+- **Quote**: `Valid outcomes: Captured, Hand-off-to-owner, No persistence; no exit from pending without file edits.`
+- **Evidence**: Document permits a legacy third final outcome class and omits the required `pending -> synchronized` return for work items with no FISS-relevant outcomes (after explicit `No persistence`).
+- **Rule**: Normative FISS Handoff Protocol allows only `Captured` and `No persistence` as final classes, supports `synchronized`/`pending`/`unresolved`, and requires an explicit exit from `pending` when no FISS-relevant outcomes occur.
+- **Remedy Hint**: Restrict final classes strictly to `Captured` and `No persistence`, and document the `pending -> synchronized` exit after explicit `No persistence` and no blockers.
+```
+
+### `FISS-SEM-HANDOFF-003`: Violation of Project-Declared Git Gate or Overapplication
+
+```markdown
+### [FINDING-15] FISS-SEM-HANDOFF-003: Overapplied Project-Declared Handoff Gate
+- **Origin**: Semantic (fiss-validate)
 - **Determination**: ADVISORY
 - **Severity**: WARNING
 - **Principle**: Continuous
-- **Location**: `FISS/knowledge/project/workflow.md:140`
-- **Quote**: `2. Ready -> In progress: Agent transitions story status to In progress...`
-- **Evidence**: Project workflow defines task transitions and handoff file, but lacks a mandatory rule requiring the handoff gate closure (`fiss synchronization: pending`) to be committed to Git before task implementation begins.
-- **Rule**: Principle Continuous requires an observable operational mechanism ensuring that context transitions are anchored; the transition gate MUST be closed with an atomic Git commit prior to authoring task code.
-- **Remedy Hint**: Update `workflow.md` or `FISS/overrides/` to mandate an atomic Git commit (`chore(handoff): close transition gate (fiss synchronization: pending)`) before task code commits.
-```
-
-### FISS-SEM-CONT-002: Bypassed Handoff Transition Gate (Continuous)
-
-```markdown
-### [FINDING-13] FISS-SEM-CONT-002: Bypassed Handoff Transition Gate
-- **Source**: fiss-validate (semantic)
-- **Determination**: ADVISORY
-- **Severity**: WARNING
-- **Principle**: Continuous
-- **Location**: `FISS/state/fiss-handoff.md:4`
-- **Quote**: `task status: in_progress, fiss synchronization: pending` (uncommitted working tree modification)
-- **Evidence**: Substantive implementation commits exist on the branch, while the pending handoff transition was left uncommitted in the working tree, bypassing Git-level transition gate tracking.
-- **Rule**: Hand-off transitions MUST be recorded in version control via atomic Git commits to provide an auditable timeline and prevent uncommitted state drift.
-- **Remedy Hint**: Author an atomic Git commit recording the closed transition gate before authoring further implementation commits.
+- **Location**: `FISS/state/fiss-handoff.md:3`
+- **Quote**: `work item: readme-typo-check (read-only lookup)`
+- **Evidence**: The project's own `FISS/knowledge/project/workflow.md` declares a 3-phase Git-committed gate for work items only, yet a purely read-only lookup triggered a gate transition. *(Note: VCS gates are optional — this finding applies only because the project itself declared this workflow.)*
+- **Rule**: Purely read-only or operational requests without FISS-relevant outcomes or newly uncovered context should leave `synchronized` unchanged.
+- **Remedy Hint**: Follow the project's work-item guidance so read-only requests bypass gate transitions.
 ```
 
 ---
@@ -264,50 +281,47 @@ fiss-lint --format json .
 - **Scope**: full
 - **In-Scope Conformance**: FAILED
 - **Space-wide Conformance**: FAILED
+- **Mechanical Conformance (fiss-lint)**: FAILED
+- **Semantic Conformance (7C)**: VERIFIED
 - **Continuous Discoverability**: FAILED
-- **Total Findings**: 3 (FAILED: 2, UNRESOLVED: 0, ADVISORY: 1, INSUFFICIENT_EVIDENCE: 0)
-- **Surveyed But Uninspected**: None (Full repository scan executed)
-
-## Summary of Breaches
-
-1. `FISS-R004` in `FISS/knowledge/INDEX.md:14` (Broken index link — source: fiss-lint)
-2. `FISS-R009` in `FISS/knowledge/legacy/` (Unreachable composite used area — source: fiss-lint)
-3. `FISS-SEM-LEAK-001` in `FISS/INDEX.md:40` (Index content leakage — source: fiss-validate)
+- **Continuous Maintenance Mechanism**: VERIFIED
+- **Total Findings**: 3 (FAILED: 2, UNRESOLVED: 0, INSUFFICIENT_EVIDENCE: 0, ADVISORY: 1; Mechanical: 2, Semantic: 1)
+- **Surveyed But Uninspected**: None
 
 ## Findings
 
-### [FIND-01] FISS-R004: Broken Index Link
-- **Source**: fiss-lint CLI (mechanical)
+### [FIND-01] FISS-R006: Broken Index Link
+- **Origin**: Mechanical (fiss-lint)
 - **Determination**: FAILED
 - **Severity**: ERROR
 - **Principle**: Continuous
 - **Location**: `FISS/knowledge/INDEX.md:14`
-- **Quote**: `[API Guide](api/guide.md)`
-- **Evidence**: Target file `FISS/knowledge/api/guide.md` does not exist on disk.
-- **Rule**: Every index link MUST resolve to an existing target.
-- **Remedy Hint**: Verify target path or invoke `fiss-maintain` to recreate the missing target.
+- **Quote**: `- [API Guide](api/guide.md)`
+- **Evidence**: Target `FISS/knowledge/api/guide.md` does not exist.
+- **Rule**: Local index links MUST resolve to an existing `.md` file or `INDEX.md`.
+- **Remedy Hint**: Fix the target path or create the file via `fiss-maintain`.
 
-### [FIND-02] FISS-R009: Unreachable Used Area
-- **Source**: fiss-lint CLI (mechanical)
+### [FIND-02] FISS-R008: Unreachable Used Area
+- **Origin**: Mechanical (fiss-lint)
 - **Determination**: FAILED
 - **Severity**: ERROR
 - **Principle**: Continuous
 - **Location**: `FISS/knowledge/legacy/INDEX.md:1`
-- **Quote**: `# Legacy Systems Knowledge`
-- **Evidence**: Composite area exists on disk but has zero inbound links from root index graph.
-- **Rule**: Every used area MUST be reachable from root index through indexes.
-- **Remedy Hint**: Link from `FISS/knowledge/INDEX.md` or archive area outside `FISS/`.
+- **Quote**: `# Legacy Systems`
+- **Evidence**: Zero inbound links from `FISS/INDEX.md` graph.
+- **Rule**: Every used area MUST be reachable from `FISS/INDEX.md`.
+- **Remedy Hint**: Link from `FISS/knowledge/INDEX.md` or move outside `FISS/`.
 
 ### [FIND-03] FISS-SEM-LEAK-001: Dense Prose in Root Index
-- **Source**: fiss-validate (semantic)
+- **Origin**: Semantic (fiss-validate)
 - **Determination**: ADVISORY
 - **Severity**: INFO
 - **Principle**: Context-first
 - **Location**: `FISS/INDEX.md:40-75`
 - **Quote**: `## Comprehensive Setup Instructions...`
-- **Evidence**: Root index contains 35 lines of procedural setup steps with zero child links.
-- **Rule**: Indexes should navigate and select context, not store detailed tutorials.
-- **Remedy Hint**: Move setup instructions to `FISS/knowledge/project/setup.md`.
+- **Evidence**: 35 lines of procedural setup text with zero child links.
+- **Rule**: Indexes navigate rather than store primary content.
+- **Remedy Hint**: Move instructions to `FISS/knowledge/project/setup.md`.
 
 ## Diagnostic Payload (for fiss-maintain)
 
@@ -315,39 +329,42 @@ fiss-lint --format json .
 [
   {
     "id": "FIND-01",
-    "rule_id": "FISS-R004",
-    "source": "fiss-lint",
+    "origin": "fiss-lint",
+    "rule_id": "FISS-R006",
     "determination": "FAILED",
     "severity": "ERROR",
+    "principle": "Continuous",
     "file": "FISS/knowledge/INDEX.md",
     "line": 14,
-    "quote": "[API Guide](api/guide.md)",
-    "evidence": "Target file FISS/knowledge/api/guide.md does not exist on disk",
-    "remedy_hint": "Verify target path or recreate target"
+    "quote": "- [API Guide](api/guide.md)",
+    "evidence": "Target FISS/knowledge/api/guide.md does not exist",
+    "remedy_hint": "Fix target path or create file via fiss-maintain"
   },
   {
     "id": "FIND-02",
-    "rule_id": "FISS-R009",
-    "source": "fiss-lint",
+    "origin": "fiss-lint",
+    "rule_id": "FISS-R008",
     "determination": "FAILED",
     "severity": "ERROR",
+    "principle": "Continuous",
     "file": "FISS/knowledge/legacy/INDEX.md",
     "line": 1,
-    "quote": "# Legacy Systems Knowledge",
-    "evidence": "Composite area exists on disk but has zero inbound links from root index graph",
-    "remedy_hint": "Link from FISS/knowledge/INDEX.md or archive area"
+    "quote": "# Legacy Systems",
+    "evidence": "Zero inbound links from FISS/INDEX.md graph",
+    "remedy_hint": "Link from FISS/knowledge/INDEX.md or move outside FISS/"
   },
   {
     "id": "FIND-03",
+    "origin": "fiss-validate",
     "rule_id": "FISS-SEM-LEAK-001",
-    "source": "fiss-validate",
     "determination": "ADVISORY",
     "severity": "INFO",
+    "principle": "Context-first",
     "file": "FISS/INDEX.md",
     "line": 40,
     "quote": "## Comprehensive Setup Instructions...",
-    "evidence": "Root index contains 35 lines of procedural setup steps with zero child links",
-    "remedy_hint": "Move setup instructions to FISS/knowledge/project/setup.md"
+    "evidence": "35 lines of procedural setup text with zero child links",
+    "remedy_hint": "Move instructions to FISS/knowledge/project/setup.md"
   }
 ]
 ```
@@ -357,21 +374,80 @@ fiss-lint --format json .
 
 ## 3. Scoped Audit Example (`--scope navigation`)
 
-When a developer refactors the index hierarchy, a targeted navigation audit avoids reading unaffected content while explicitly bounding its claim:
-
-```markdown
+````markdown
 # FISS Validation Report
 
 - **Scope**: navigation
 - **In-Scope Conformance**: VERIFIED
 - **Space-wide Conformance**: NOT EVALUATED (Bounded Scope)
-- **Continuous Discoverability**: VERIFIED (for index paths)
-- **Total Findings**: 0
+- **Mechanical Conformance (fiss-lint)**: VERIFIED
+- **Semantic Conformance (7C)**: VERIFIED
+- **Continuous Discoverability**: VERIFIED
+- **Continuous Maintenance Mechanism**: NOT EVALUATED
+- **Total Findings**: 0 (FAILED: 0, UNRESOLVED: 0, INSUFFICIENT_EVIDENCE: 0, ADVISORY: 0; Mechanical: 0, Semantic: 0)
 - **Surveyed But Uninspected**:
-  - `FISS/knowledge/**/*.md` (Content and classification uninspected)
+  - `FISS-R012`–`FISS-R018` (out of `navigation` scope)
+  - Semantic checks: `FISS-SEM-CLASS-001`, `FISS-SEM-OPART-001` outside inspected paths, `FISS-SEM-CANON-001..004`, `FISS-SEM-OVR-001`, `FISS-SEM-COMP-001`, `FISS-SEM-HANDOFF-001..003`
+  - `FISS/knowledge/**/*.md` (content, classification, and derivation uninspected)
   - `FISS/human/hmm/**/*.md` (HMM derivation and drift uninspected)
-  - `FISS/state/**/*.md` (Operational state uninspected)
+  - `FISS/state/**/*.md` (state and handoff semantics uninspected)
 
-## Result
-Navigation topology, index link resolution, composite indexes, and used area reachability are verified clean.
+## Diagnostic Payload (for fiss-maintain)
+
+```json
+[]
 ```
+````
+
+---
+
+## 4. Graceful Degradation Example (`fiss-lint` Unavailable / Declined — Variant A)
+
+When `fiss-lint` is absent and the user declines installation (or offline/permissions prevent install), `fiss-validate` does **not** mutate the host, prints manual install commands, runs the Stage 3 semantic audit, and refuses to declare `VERIFIED`:
+
+````markdown
+# FISS Validation Report
+
+- **Scope**: full
+- **In-Scope Conformance**: INSUFFICIENT_EVIDENCE
+- **Space-wide Conformance**: INSUFFICIENT_EVIDENCE
+- **Mechanical Conformance (fiss-lint)**: NOT RUN
+- **Semantic Conformance (7C)**: VERIFIED
+- **Continuous Discoverability**: INSUFFICIENT_EVIDENCE
+- **Continuous Maintenance Mechanism**: VERIFIED
+- **Total Findings**: 1 (FAILED: 0, UNRESOLVED: 0, INSUFFICIENT_EVIDENCE: 1, ADVISORY: 0; Mechanical: 0, Semantic: 1)
+- **Surveyed But Uninspected**: Mechanical rules `FISS-R001`–`FISS-R018` (`fiss-lint` unavailable)
+
+## Findings
+
+### [FIND-01] FISS-MECH-UNAVAILABLE: Mechanical Verification Not Run
+- **Origin**: Semantic (fiss-validate)
+- **Determination**: INSUFFICIENT_EVIDENCE
+- **Severity**: WARNING
+- **Principle**: Continuous
+- **Location**: repository root
+- **Quote**: `fiss-lint: command not found`
+- **Evidence**: `fiss-lint` is unavailable and installation was declined. Stage 3 semantic audit completed with zero semantic violations, but conformance cannot be declared `VERIFIED` without `fiss-lint`.
+- **Rule**: Variant A graceful degradation — never substitute manual regex scans for `fiss-lint`, never install without explicit user confirmation, and never report `VERIFIED` when mechanical checks are `NOT RUN`.
+- **Remedy Hint**: Install `fiss-lint` manually via official install script (`curl -fsSL https://raw.githubusercontent.com/AndreyVorozhko/fiss-lint/main/scripts/install.sh | bash`), Go (`go install github.com/AndreyVorozhko/fiss-lint/cmd/fiss-lint@latest`), or GitHub Releases (`https://github.com/AndreyVorozhko/fiss-lint/releases`), then rerun `fiss-validate`.
+
+## Diagnostic Payload (for fiss-maintain)
+
+```json
+[
+  {
+    "id": "FIND-01",
+    "origin": "fiss-validate",
+    "rule_id": "FISS-MECH-UNAVAILABLE",
+    "determination": "INSUFFICIENT_EVIDENCE",
+    "severity": "WARNING",
+    "principle": "Continuous",
+    "file": ".",
+    "line": null,
+    "quote": "fiss-lint: command not found",
+    "evidence": "fiss-lint is unavailable and installation was declined; Stage 3 semantic audit completed with zero semantic violations, but conformance cannot be declared VERIFIED",
+    "remedy_hint": "Install fiss-lint manually via install.sh, go install, or GitHub Releases, then rerun fiss-validate"
+  }
+]
+```
+````
