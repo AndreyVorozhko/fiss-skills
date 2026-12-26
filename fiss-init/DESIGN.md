@@ -1,5 +1,7 @@
 # Design Model
 
+> **File status:** conceptual design model for maintainers; adds no mandatory rules beyond SKILL.md.
+
 ## Responsibility
 
 `fiss-init` is dedicated exclusively to the **0-to-1 initialization** of a FISS (File-based Intellectual Space Standard v1.0.0) space.
@@ -18,7 +20,7 @@ By separating initialization into `fiss-init`, `fiss-maintain` is relieved of bo
 Target Repository
   │
   ├──► 1. Establish Environment & Baseline
-  │      └── Verify/install fiss-lint, inspect repo docs, agent files, and VCS baseline
+  │      └── Verify fiss-lint (install only with explicit user confirmation), inspect repo docs, agent files, and VCS baseline
   │
   ├──► 2. Scaffold Conforming Root Structure
   │      └── Create FISS/INDEX.md (with standard edition links) and concise FISS/BOOTSTRAP.md
@@ -50,6 +52,7 @@ Target Repository
 | **`fiss-init`** | Bootstrapper | **Yes** (working tree only) | **0-to-1**: Scaffolds/completes root files (preserving existing content), establishes work-item guidance, chooses/initializes handoff, anchors Principle 6 continuity, configures agent entry points, verifies baseline, leaves files uncommitted for review. |
 | **`fiss-maintain`** | Day 2 Maintainer | **Yes** | **Day 2**: Manages work items and handoff transitions (`synchronized` ↔ `pending` ↔ `unresolved`), captures or classifies outcomes (`Captured` / `No persistence`), updates navigation, resolves operational artifact paths outside `FISS/`. |
 | **`fiss-validate`** | Auditor & Inspector | **No** | **Continuous**: Read-only semantic and structural audit against 7C principles, FISS Handoff Protocol rules, override boundaries, canonical sources, and operational artifact separation. |
+| **`fiss-review`** | Substantive Auditor | **No** | **Continuous**: Read-only substantive audits of knowledge claims against code, tests, configs, infrastructure, and observable behavior (complementing `fiss-validate` conformance checks). |
 | **`fiss-lint`** | CLI Linter | **No** | **All**: Deterministic mechanical validation (syntax, links, reachability, markers). |
 
 ---

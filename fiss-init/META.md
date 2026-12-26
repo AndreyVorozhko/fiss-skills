@@ -1,12 +1,21 @@
 # Provenance and Design Decisions
 
+> **File status:** provenance, design decisions, and validation status for maintainers; adds no mandatory rules beyond SKILL.md.
+
 ## Status
 
 - **Specification alignment:** Aligned with the updated FISS v1.0.0 normative specification and `fiss-lint`.
 - **Work-item guidance model:** Harmonized with "Start Small" — concise work-item guidance resides in `FISS/BOOTSTRAP.md` for small or greenfield repositories, while `FISS/knowledge/project/work-classification.md` is created only for established repositories with several distinct work classes.
 - **Skill status:** Extracted from `fiss-maintain` into dedicated `fiss-init` skill to enforce Single Responsibility Principle.
-- **Static validation:** `pending_re_review` (2026-12-27 static review findings addressed; not yet re-reviewed in a fresh context).
-- **Behavioral validation:** `not_run` (no runtime trace captured for this revision; deferred to real-world usage in the next task per owner decision).
+- **Static validation:** `passed` (final static review completed with all findings resolved: `fiss-review` aligned across `SKILL.md` and `DESIGN.md`, explicit `fiss-lint` confirmation noted in `DESIGN.md`, and `FISS/overrides/artifacts.md` marked illustrative; limitation: reviewed within the same session rather than a fresh context).
+- **Behavioral validation:** `not_run` (high-risk invariants warranting future pressure probes: no unconfirmed `fiss-lint` installation, no wholesale overwrite of partial `FISS/`, and no `git add`/`git commit`; deferred to real-world usage in the next task per owner decision).
+
+## Field Trial Markers
+
+Observable markers for validating the next real `fiss-init` run (triggers for bug-driven regression if violated):
+- **Greenfield / missing `fiss-lint`:** agent asks for explicit confirmation before installing `fiss-lint` (or halts with `Initialization: blocked` and install commands) and leaves initialized files uncommitted in the working tree.
+- **Partial or non-conforming `FISS/` edge case:** agent preserves existing content via minimal additive edits and checks semantic handoff documentation before claiming `already_initialized`.
+- **Regression trigger:** agent runs `git add`/`git commit`, installs `fiss-lint` without consent, overwrites existing `FISS/` files wholesale, puts handoff prose in `FISS/INDEX.md`, or claims `initialized` without clean `fiss-lint --strict .`.
 
 ---
 
@@ -14,8 +23,8 @@
 
 ### 1. Alignment with Updated FISS v1.0.0 and `fiss-lint`
 
-- **Concept:** Full reconciliation of `fiss-init` with the revised FISS v1.0.0 specification and current `fiss-lint` rule set (`FISS-R001`–`FISS-R018`).
-- **Source:** Updated FISS v1.0.0 specification (`specification.md`) and `fiss-lint` validation rules.
+- **Concept:** Full reconciliation of `fiss-init` with the revised FISS v1.0.0 specification and current `fiss-lint` rule set.
+- **Source:** [FISS v1.0.0 specification](https://fiss.vorozhko.ru/v1.0.0/llms.txt) ([GitHub mirror](https://github.com/AndreyVorozhko/fiss/blob/v1.0.0/llms.txt)) and [`fiss-lint`](https://github.com/AndreyVorozhko/fiss-lint) validation rules.
 - **Key Adjustments:**
   - Restricted outcome classification strictly to `Captured` or `No persistence` (removed the former third handoff-to-owner option).
   - Separated handoff state artifacts (part of the intellectual space, resolved via project handoff docs or `FISS/state/fiss-handoff.md`) from task operational artifacts (outside the intellectual space and forbidden inside `FISS/`).
@@ -26,6 +35,8 @@
   - Documented containers without `INDEX.md` (`subject/`, `project/`, `knowledge/`, `hmm/`, and nested subdirectories), non-Markdown assets via wrapper `.md` documents (with `Derived from:` only when derived), `QWEN.md` alongside other agent entry files, and the prohibition against duplicating space content in agent entry files.
   - Fixed duplicate `Step 3` numbering into seven sequential steps (`Step 1`–`Step 7`) and replaced legacy status reporting with `Initialization: blocked`.
   - Incorporated 2026-12-27 static review fixes and owner decisions: (1B) explicit user confirmation required before installing `fiss-lint` (or emit `Initialization: blocked` with install commands) and removed `git commit` from `fiss-init` responsibility (files remain in working tree); (2A) kept versioned `llms.txt` URLs (`https://fiss.vorozhko.ru/v1.0.0/llms.txt` and `https://github.com/AndreyVorozhko/fiss/blob/v1.0.0/llms.txt`); (3B) deferred behavioral validation to next real task; restored `FISS/BOOTSTRAP.md` content contract, added partial `FISS/` merge/preserve rules and semantic handoff check for `already_initialized`, allowed `n/a`/`none` in `Reporting Contract`, added progressive-disclosure reading triggers in `Additional Materials`, listed the 7-point checklist explicitly in `EXAMPLES.md`, and removed hardcoded rule counts from `SKILL.md` and `DESIGN.md`.
+  - Aligned package with `skill-creator` methodology: removed Workflow Summary Bypass from `description` and added sibling differentiators (`fiss-maintain`, `fiss-validate`, `fiss-review`), added one-line file status notes to secondary files, trimmed duplicate prose in `SKILL.md` toward the `Full Package` target budget, kept `Behavioral validation: not_run` with explicit high-risk probe rationale and `Field Trial Markers`, and linked canonical upstream sources in `META.md`.
+  - Completed final review cleanup: aligned `fiss-review` role phrasing across `SKILL.md` and `DESIGN.md` (adding `fiss-review` to `Division of Responsibility`), clarified explicit user confirmation for `fiss-lint` installation in `DESIGN.md` step 1, and marked `FISS/overrides/artifacts.md` as illustrative (`e.g.`) in `SKILL.md` step 3.
 - **Decision:** Applied across `SKILL.md`, `DESIGN.md`, `EXAMPLES.md`, and `META.md`.
 
 ### 2. Separation of 0-to-1 Initialization from Day 2 Maintenance

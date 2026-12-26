@@ -1,5 +1,7 @@
 # Examples
 
+> **File status:** illustrative examples; adds no mandatory rules beyond SKILL.md.
+
 ## Example 1: Greenfield Initialization (Default State File & Human Confirmation Gate)
 
 In a new project without any existing intellectual space:
