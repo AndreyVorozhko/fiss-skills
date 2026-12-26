@@ -19,6 +19,7 @@ Once the initial space is verified and synchronized, subsequent Day 2 operations
 
 1. **Root Scaffolding & Link Invariant:**
    - `FISS/INDEX.md` and `FISS/BOOTSTRAP.md` are REQUIRED.
+   - `FISS/BOOTSTRAP.md` is content, not an index; it MUST provide the minimum project context required for initial orientation (purpose, scope, core constraints/definitions) and direct readers to `FISS/INDEX.md` for situational navigation — even when work-item classification or handoff rules reside in `FISS/knowledge/project/`.
    - `FISS/INDEX.md` MUST link to `BOOTSTRAP.md` in the strict two-line format with the exact, non-localized English marker `Read when:` (MUST NOT be translated or overridden), requiring it before project work begins.
    - Every local link in an index MUST target an existing `.md` file or the `INDEX.md` of a composite area, and MUST NOT target a bare directory.
    - External HTTP(S) links in index navigation lists MUST also follow the strict two-line format with `Read when:`.
@@ -72,26 +73,27 @@ Before mutating files, inspect the repository environment:
 
 1. **Verify Tooling Availability (`fiss-lint`):**
    - Run `command -v fiss-lint` (or check local project binaries `./bin/fiss-lint`, `~/.local/bin/fiss-lint`).
-   - If missing, install using one of the three official methods:
+   - If missing, ask the user for **explicit confirmation** before installing `fiss-lint` using one of the three official methods:
      - Official install script (Linux/macOS): `curl -fsSL https://raw.githubusercontent.com/AndreyVorozhko/fiss-lint/main/scripts/install.sh | bash` (or the PowerShell installer on Windows).
      - Via Go 1.21+: `go install github.com/AndreyVorozhko/fiss-lint/cmd/fiss-lint@latest`.
      - Prebuilt binaries from GitHub Releases (`https://github.com/AndreyVorozhko/fiss-lint/releases`) placed in `PATH` (`chmod +x` on Unix).
-   - If installation is impossible, halt and emit `Initialization: blocked` and `Evidence: fiss-lint unavailable (<reason>)`.
+   - If the user declines installation or installation is impossible, halt without mutating files, provide the official install commands above, and emit `Initialization: blocked` and `Evidence: fiss-lint unavailable (<reason>)`.
 
 2. **Inspect Existing Repository State:**
-   - Check any existing `FISS/` directory with `fiss-lint --strict .` — if `FISS/INDEX.md` and `FISS/BOOTSTRAP.md` exist and the linter is clean, halt (`Initialization: already_initialized`) and direct the operator to `fiss-maintain`.
+   - If a `FISS/` directory already exists, run `fiss-lint --strict .` **and** verify whether the chosen handoff mechanism is semantically documented in `FISS/BOOTSTRAP.md` (or `FISS/knowledge/project/`), because `fiss-lint` does not verify that semantic requirement. Only when `FISS/INDEX.md` and `FISS/BOOTSTRAP.md` exist, `fiss-lint --strict .` returns exit code `0`, and the handoff mechanism is documented, halt (`Initialization: already_initialized`) and direct the operator to `fiss-maintain`.
+   - If a partial or non-conforming `FISS/` exists, **preserve all existing content**; do not overwrite existing files wholesale. Plan only minimal, additive edits to fill missing conforming elements.
    - Inspect `README.md`, `CONTRIBUTING.md`, `docs/`, agent instruction files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `QWEN.md`), and Git status (if Git is used).
 
 ---
 
 ## Initialization Procedure
 
-Execute initialization in seven sequential steps:
+Execute initialization in seven sequential steps. When completing a **partial or non-conforming `FISS/`**, merge missing conforming elements into existing files without overwriting existing project content.
 
-### Step 1: Scaffold Root Files
+### Step 1: Scaffold or Complete Root Files
 
-1. Create `FISS/`, `FISS/INDEX.md`, and `FISS/BOOTSTRAP.md`.
-2. In `FISS/INDEX.md`, include recommended links to **both** the primary specification website (`https://fiss.vorozhko.ru`) and the official GitHub mirror (`https://github.com/AndreyVorozhko/fiss`) using strict two-line `Read when:` entries:
+1. Ensure `FISS/`, `FISS/INDEX.md`, and `FISS/BOOTSTRAP.md` exist (preserving any existing content).
+2. In `FISS/INDEX.md`, include recommended links to **both** the primary specification website and the official GitHub mirror using strict two-line `Read when:` entries:
    ```markdown
    - [File-based Intellectual Space Standard (v1.0.0)](https://fiss.vorozhko.ru/v1.0.0/llms.txt)
      Read when: creating or modifying the intellectual space structure or verifying conformance.
@@ -103,7 +105,8 @@ Execute initialization in seven sequential steps:
    - [Bootstrap Context](BOOTSTRAP.md)
      Read when: beginning work on the project or onboarding to the space.
    ```
-4. Do **not** describe the handoff mechanism inside `FISS/INDEX.md`.
+4. Ensure `FISS/BOOTSTRAP.md` contains concise orientation content (not an index): project purpose, scope, key constraints/definitions, and an explicit note to consult `FISS/INDEX.md` for situational navigation.
+5. Do **not** describe the handoff mechanism inside `FISS/INDEX.md`.
 
 ### Step 2: Analyze Project Work Patterns & Establish Work-Item Guidance
 
@@ -116,7 +119,7 @@ Execute initialization in seven sequential steps:
 The handoff file is a state artifact of the intellectual space itself, not an operational task artifact.
 
 - **Option A (External or existing canonical mechanism):** if the project already uses an external mechanism (VCS/hooks/CI) or an existing canonical state mechanism, do not create a file in `FISS/state/`; document the mechanism in `FISS/BOOTSTRAP.md` (or `FISS/knowledge/project/`).
-- **Option B (Recommended default — state file):** create `FISS/state/fiss-handoff.md` using the exact template:
+- **Option B (Recommended default — state file):** if `FISS/state/fiss-handoff.md` does not already exist, create it using the exact template (if it already exists, preserve its content and ensure it conforms):
   ```markdown
   # FISS Task Handoff
 
@@ -157,42 +160,36 @@ Store this documentation in `FISS/BOOTSTRAP.md` (or `FISS/knowledge/project/`), 
 
 ### Step 6: Verify Mechanical Conformance
 
-Run `fiss-lint --strict .` (covering the 18 rules `FISS-R001`–`FISS-R018`) and fix any issues until exit code is `0` (zero errors, zero warnings).
+Run `fiss-lint --strict .` and fix any issues until exit code is `0` (zero errors, zero warnings).
 
-### Step 7: Commit (If Applicable) and Report
+### Step 7: Report (Leave Files in Working Tree)
 
-1. If Git is used and committing is appropriate in the current session, stage **only** the initialization files (never touching unrelated user changes) and commit:
-   ```bash
-   git commit -m "chore(fiss): initialize FISS v1.0.0 intellectual space"
-   ```
-2. Emit the final report matching the `Reporting Contract`.
+Do **not** run `git add` or `git commit`. Leave all created or updated files in the working tree for operator review and emit the final report matching the `Reporting Contract`.
 
 ---
 
 ## Reporting Contract
 
-Conclude execution with the exact report format:
+Conclude execution with the exact report format. For early exits (`already_initialized` or `blocked`), populate inapplicable fields with `n/a` and set `Affected paths:` to `none`:
 
 ```text
 Initialization: initialized | already_initialized | blocked
 FISS conformance: verified (fiss-lint --strict: clean) | not_verified (<reason>)
-Handoff representation: <path or external mechanism, e.g. FISS/state/fiss-handoff.md>
-Handoff documentation: <FISS/BOOTSTRAP.md | FISS/knowledge/project/...>
-Work-item classification: <FISS/BOOTSTRAP.md | FISS/knowledge/project/work-classification.md>
-Principle 6 continuity mechanism: established (<documentation path>) | custom (<documentation path>)
-Gate release policy: human confirmation required (default) | autonomous (<project rule or override path>)
+Handoff representation: <path or external mechanism, e.g. FISS/state/fiss-handoff.md> | n/a
+Handoff documentation: <FISS/BOOTSTRAP.md | FISS/knowledge/project/...> | n/a
+Work-item classification: <FISS/BOOTSTRAP.md | FISS/knowledge/project/work-classification.md> | n/a
+Principle 6 continuity mechanism: established (<documentation path>) | custom (<documentation path>) | n/a
+Gate release policy: human confirmation required (default) | autonomous (<project rule or override path>) | n/a
 Evidence: fiss-lint --strict . (exit code 0: clean) | fiss-lint unavailable (<reason>)
 Affected paths:
-- FISS/INDEX.md
-- FISS/BOOTSTRAP.md
-- <other created or updated files>
-Notice: <Explicit notice if default Principle 6 continuity workflow was introduced, or blocked reason>
+- <created or updated file path> | none
+Notice: <Explicit notice if default Principle 6 continuity workflow was introduced, blocked reason, or already-initialized referral to fiss-maintain>
 ```
 
 ---
 
 ## Additional Materials
 
-- **`DESIGN.md`** — Architectural model of 0-to-1 initialization, separation from Day 2 maintenance, and Principle 6 anchoring.
-- **`EXAMPLES.md`** — Concrete examples of greenfield initialization, minimal two-file setup, `fiss-maintain` gate override, and external tracker integration.
-- **`META.md`** — Provenance, rationale, and design history of `fiss-init`.
+- **`EXAMPLES.md`** — Read when configuring non-trivial setups (minimal two-file external handoff, `FISS/overrides/` gate override, external issue tracker); skip for routine greenfield initialization once familiar with `SKILL.md`.
+- **`DESIGN.md`** — Do not read during routine initialization; intended for maintainers reviewing architectural boundaries and lifecycle separation.
+- **`META.md`** — Do not read during routine initialization; intended for maintainers auditing provenance, owner decisions, and validation status.

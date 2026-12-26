@@ -35,8 +35,8 @@ Target Repository
   ├──► 6. Configure Agent & Human Entry Points
   │      └── Update/create AGENTS.md / CLAUDE.md / .cursorrules / QWEN.md without duplicating space content
   │
-  ├──► 7. Mechanical Verification & Optional Commit
-  │      └── Run fiss-lint --strict . (exit code 0 across FISS-R001..R018) and commit if applicable
+  ├──► 7. Mechanical Verification & Report
+  │      └── Run fiss-lint --strict . (require exit code 0) and leave initialized files in the working tree for user review
   │
   └──► Initialized, Conforming FISS v1.0.0 Space
 ```
@@ -47,10 +47,10 @@ Target Repository
 
 | Tool | Role | Mutates? | Lifecycle Boundary |
 |---|---|:---:|---|
-| **`fiss-init`** | Bootstrapper | **Yes** | **0-to-1**: Scaffolds root files, establishes work-item guidance, chooses/initializes handoff, anchors Principle 6 continuity, configures agent entry points, verifies baseline. |
+| **`fiss-init`** | Bootstrapper | **Yes** (working tree only) | **0-to-1**: Scaffolds/completes root files (preserving existing content), establishes work-item guidance, chooses/initializes handoff, anchors Principle 6 continuity, configures agent entry points, verifies baseline, leaves files uncommitted for review. |
 | **`fiss-maintain`** | Day 2 Maintainer | **Yes** | **Day 2**: Manages work items and handoff transitions (`synchronized` ↔ `pending` ↔ `unresolved`), captures or classifies outcomes (`Captured` / `No persistence`), updates navigation, resolves operational artifact paths outside `FISS/`. |
 | **`fiss-validate`** | Auditor & Inspector | **No** | **Continuous**: Read-only semantic and structural audit against 7C principles, FISS Handoff Protocol rules, override boundaries, canonical sources, and operational artifact separation. |
-| **`fiss-lint`** | CLI Linter | **No** | **All**: Deterministic mechanical validation across 18 rules (`FISS-R001`–`FISS-R018`). |
+| **`fiss-lint`** | CLI Linter | **No** | **All**: Deterministic mechanical validation (syntax, links, reachability, markers). |
 
 ---
 

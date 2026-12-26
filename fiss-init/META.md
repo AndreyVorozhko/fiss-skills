@@ -2,10 +2,11 @@
 
 ## Status
 
-- **Specification alignment:** Strictly conforms to the updated FISS v1.0.0 normative specification and `fiss-lint` (`FISS-R001`–`FISS-R018`).
+- **Specification alignment:** Aligned with the updated FISS v1.0.0 normative specification and `fiss-lint`.
 - **Work-item guidance model:** Harmonized with "Start Small" — concise work-item guidance resides in `FISS/BOOTSTRAP.md` for small or greenfield repositories, while `FISS/knowledge/project/work-classification.md` is created only for established repositories with several distinct work classes.
 - **Skill status:** Extracted from `fiss-maintain` into dedicated `fiss-init` skill to enforce Single Responsibility Principle.
-- **Static validation:** `passed`.
+- **Static validation:** `pending_re_review` (2026-12-27 static review findings addressed; not yet re-reviewed in a fresh context).
+- **Behavioral validation:** `not_run` (no runtime trace captured for this revision; deferred to real-world usage in the next task per owner decision).
 
 ---
 
@@ -24,6 +25,7 @@
   - Harmonized `work-classification.md` creation with "Start Small" instead of requiring it unconditionally in every repository.
   - Documented containers without `INDEX.md` (`subject/`, `project/`, `knowledge/`, `hmm/`, and nested subdirectories), non-Markdown assets via wrapper `.md` documents (with `Derived from:` only when derived), `QWEN.md` alongside other agent entry files, and the prohibition against duplicating space content in agent entry files.
   - Fixed duplicate `Step 3` numbering into seven sequential steps (`Step 1`–`Step 7`) and replaced legacy status reporting with `Initialization: blocked`.
+  - Incorporated 2026-12-27 static review fixes and owner decisions: (1B) explicit user confirmation required before installing `fiss-lint` (or emit `Initialization: blocked` with install commands) and removed `git commit` from `fiss-init` responsibility (files remain in working tree); (2A) kept versioned `llms.txt` URLs (`https://fiss.vorozhko.ru/v1.0.0/llms.txt` and `https://github.com/AndreyVorozhko/fiss/blob/v1.0.0/llms.txt`); (3B) deferred behavioral validation to next real task; restored `FISS/BOOTSTRAP.md` content contract, added partial `FISS/` merge/preserve rules and semantic handoff check for `already_initialized`, allowed `n/a`/`none` in `Reporting Contract`, added progressive-disclosure reading triggers in `Additional Materials`, listed the 7-point checklist explicitly in `EXAMPLES.md`, and removed hardcoded rule counts from `SKILL.md` and `DESIGN.md`.
 - **Decision:** Applied across `SKILL.md`, `DESIGN.md`, `EXAMPLES.md`, and `META.md`.
 
 ### 2. Separation of 0-to-1 Initialization from Day 2 Maintenance

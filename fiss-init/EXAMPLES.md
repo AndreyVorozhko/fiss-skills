@@ -19,7 +19,7 @@ In a new project without any existing intellectual space:
    ```markdown
    # Intellectual Space Index
 
-   Entry point for navigating the project's intellectual space under [FISS v1.0.0](https://fiss.vorozhko.ru) ([GitHub mirror](https://github.com/AndreyVorozhko/fiss)).
+   Entry point for navigating the project's intellectual space.
 
    - [File-based Intellectual Space Standard (v1.0.0)](https://fiss.vorozhko.ru/v1.0.0/llms.txt)
      Read when: creating or modifying the intellectual space structure or verifying conformance.
@@ -38,7 +38,7 @@ In a new project without any existing intellectual space:
    Backend service for customer notifications.
 
    ## Navigation & Boundaries
-   Operational artifacts created during task execution (plans, drafts, temporary reports) are NOT part of the intellectual space and MUST NOT be stored inside `FISS/`.
+   Consult `FISS/INDEX.md` for situational routing. Operational artifacts created during task execution (plans, drafts, temporary reports) are NOT part of the intellectual space and MUST NOT be stored inside `FISS/`.
 
    ## Work-Item Guidance
    - **Work items:** bounded units of work capable of producing FISS-relevant outcomes (changing knowledge, rules, decisions, or project state, or uncovering a risk, open question, or ADR).
@@ -49,8 +49,17 @@ In a new project without any existing intellectual space:
 
    Default three-phase handoff gate (using Git commits in this Git repository):
    1. **Phase 1 (Lock):** Before starting a new independent work item from `synchronized`, record the work item and set `fiss synchronization: pending` (commit: `chore(handoff): close transition gate (pending)`).
-   2. **Phase 2 (Prepare):** Audit context across the 7 dimensions, verify with `fiss-lint --strict .`, classify outcomes strictly as `Captured` or `No persistence`, and retain `pending` (commit: `chore(handoff): prepare context refresh and outcomes (pending confirmation)`).
+   2. **Phase 2 (Prepare):** Audit context across the 7-point checklist below, verify with `fiss-lint --strict .`, classify outcomes strictly as `Captured` or `No persistence`, and retain `pending` (commit: `chore(handoff): prepare context refresh and outcomes (pending confirmation)`).
    3. **Phase 3 (Release):** Upon explicit human confirmation/acceptance, transition handoff to `synchronized` (commit: `chore(handoff): open transition gate (synchronized)`).
+
+   ### 7-Point Context Refresh Checklist
+   1. Subject knowledge (domain rules, facts, constraints)
+   2. Project knowledge (architecture, conventions, tooling)
+   3. ADRs (architectural decisions and trade-offs)
+   4. Risks (failure modes, impacts, mitigations)
+   5. Open questions (unresolved uncertainties)
+   6. Subject terminology (domain glossary entries)
+   7. Project terminology (code and architecture glossary entries)
 
    - If a work item transitioned handoff to `pending` and produced no FISS-relevant outcomes, once explicitly classified as `No persistence` and with no other blockers, transition back to `synchronized`.
    - If a conflict, ambiguity, or missing decision blocks synchronization, set `unresolved` (blocks starting another independent work item). After resolving via a project rule or human decision, transition to `pending` (if continuing the current work item) or `synchronized` (if synchronization is complete).
