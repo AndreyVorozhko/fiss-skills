@@ -1,10 +1,10 @@
 # Examples
 
-## Example 1: Greenfield Initialization (Standard Human Confirmation Gate)
+## Example 1: Greenfield Initialization (Default State File & Human Confirmation Gate)
 
 In a new project without any existing intellectual space:
 
-1. **Invoke `fiss-init`**.
+1. **Invoke `fiss-init`.**
 2. **Resulting File Structure:**
    ```text
    .
@@ -19,12 +19,16 @@ In a new project without any existing intellectual space:
    ```markdown
    # Intellectual Space Index
 
-   Entry point for navigating the project's intellectual space under [FISS v1.0.0](https://fiss.vorozhko.ru).
+   Entry point for navigating the project's intellectual space under [FISS v1.0.0](https://fiss.vorozhko.ru) ([GitHub mirror](https://github.com/AndreyVorozhko/fiss)).
 
+   - [File-based Intellectual Space Standard (v1.0.0)](https://fiss.vorozhko.ru/v1.0.0/llms.txt)
+     Read when: creating or modifying the intellectual space structure or verifying conformance.
+   - [File-based Intellectual Space Standard (GitHub Mirror)](https://github.com/AndreyVorozhko/fiss/blob/v1.0.0/llms.txt)
+     Read when: https://fiss.vorozhko.ru is unavailable.
    - [Bootstrap Context](BOOTSTRAP.md)
-     Read when: starting any work or navigating the intellectual space.
+     Read when: beginning work on the project or onboarding to the space.
    - [Task Handoff](state/fiss-handoff.md)
-     Read when: checking task continuity, handoff state, or transition gate status.
+     Read when: checking work-item continuity, handoff state, or synchronization status.
    ```
 4. **`FISS/BOOTSTRAP.md`:**
    ```markdown
@@ -33,17 +37,43 @@ In a new project without any existing intellectual space:
    ## Project Scope
    Backend service for customer notifications.
 
-   ## Principle 6 Continuous Context Refresh & Handoff Gate Protocol
-   This project strictly enforces the three-phase Git-committed handoff gate protocol:
-   1. **Phase 1 (Lock):** Before starting task implementation, transition handoff to `pending` and commit immediately (`chore(handoff): close transition gate (pending)`).
-   2. **Phase 2 (Prepare):** Upon completing task code, conduct the 7-point context refresh audit, verify with `fiss-lint --strict`, stage outcomes in `fiss-handoff.md`, and commit prepared state while retaining `pending` (`chore(handoff): prepare context refresh and outcomes (pending confirmation)`).
-   3. **Phase 3 (Release):** Upon explicit human confirmation/acceptance, transition handoff to `synchronized` and commit (`chore(handoff): open transition gate (synchronized)`).
+   ## Navigation & Boundaries
+   Operational artifacts created during task execution (plans, drafts, temporary reports) are NOT part of the intellectual space and MUST NOT be stored inside `FISS/`.
+
+   ## Work-Item Guidance
+   - **Work items:** bounded units of work capable of producing FISS-relevant outcomes (changing knowledge, rules, decisions, or project state, or uncovering a risk, open question, or ADR).
+   - **Read-only / operational requests:** requests that neither create nor change useful context do not alter an already `synchronized` state. If such a request unexpectedly reveals useful context, capture it (or formalize it as a work item) before completion.
+
+   ## Handoff Mechanism & Principle 6 Continuity Protocol
+   Handoff state is stored in `FISS/state/fiss-handoff.md`. FISS does not manage parallel work (concurrency, branching, or worktrees) and does not require VCS, hooks, CI/CD, or a task tracker.
+
+   Default three-phase handoff gate (using Git commits in this Git repository):
+   1. **Phase 1 (Lock):** Before starting a new independent work item from `synchronized`, record the work item and set `fiss synchronization: pending` (commit: `chore(handoff): close transition gate (pending)`).
+   2. **Phase 2 (Prepare):** Audit context across the 7 dimensions, verify with `fiss-lint --strict .`, classify outcomes strictly as `Captured` or `No persistence`, and retain `pending` (commit: `chore(handoff): prepare context refresh and outcomes (pending confirmation)`).
+   3. **Phase 3 (Release):** Upon explicit human confirmation/acceptance, transition handoff to `synchronized` (commit: `chore(handoff): open transition gate (synchronized)`).
+
+   - If a work item transitioned handoff to `pending` and produced no FISS-relevant outcomes, once explicitly classified as `No persistence` and with no other blockers, transition back to `synchronized`.
+   - If a conflict, ambiguity, or missing decision blocks synchronization, set `unresolved` (blocks starting another independent work item). After resolving via a project rule or human decision, transition to `pending` (if continuing the current work item) or `synchronized` (if synchronization is complete).
+   - Never infer `synchronized` from task completion, risk level, or confidence alone.
    ```
-5. **Report Output:**
+5. **`FISS/state/fiss-handoff.md`:**
+   ```markdown
+   # FISS Task Handoff
+
+   work item: initial-space-setup
+   fiss synchronization: synchronized
+
+   ## Outcomes Summary
+   - Captured: Root FISS space initialized (FISS/INDEX.md, FISS/BOOTSTRAP.md, FISS/state/fiss-handoff.md)
+   - No persistence: None
+   ```
+6. **Report Output:**
    ```text
    Initialization: initialized
    FISS conformance: verified (fiss-lint --strict: clean)
    Handoff representation: FISS/state/fiss-handoff.md
+   Handoff documentation: FISS/BOOTSTRAP.md
+   Work-item classification: FISS/BOOTSTRAP.md
    Principle 6 continuity mechanism: established (FISS/BOOTSTRAP.md)
    Gate release policy: human confirmation required (default)
    Evidence: fiss-lint --strict . (exit code 0: clean)
@@ -52,65 +82,103 @@ In a new project without any existing intellectual space:
    - FISS/BOOTSTRAP.md
    - FISS/state/fiss-handoff.md
    - AGENTS.md
-   Notice: Standard Principle 6 context refresh checklist and 3-phase handoff gate protocol established.
+   Notice: Default Principle 6 continuity workflow (3-phase handoff gate and 7-point context refresh checklist) established in FISS/BOOTSTRAP.md.
    ```
 
 ---
 
-## Example 2: Project with Autonomous Release Override
+## Example 2: Minimal Two-File Initialization (External Handoff Mechanism)
 
-When initializing a project whose governance explicitly permits automated agents to open the handoff gate without human confirmation:
+When a small project already tracks handoff continuity externally (for example, through a CI/PR check) and needs no `FISS/state/` directory:
 
-1. **Scaffold root structure and standard handoff.**
-2. **Add Gate Policy Override `FISS/overrides/handoff.md`:**
+1. **Resulting File Structure:**
+   ```text
+   .
+   ├── AGENTS.md
+   └── FISS/
+       ├── INDEX.md
+       └── BOOTSTRAP.md
+   ```
+2. **`FISS/INDEX.md`:** contains only the standard reference links and the navigation link to `BOOTSTRAP.md` (no handoff description inside `INDEX.md`):
    ```markdown
-   # Handoff Gate Autonomous Release Protocol
+   # Intellectual Space Index
+
+   - [File-based Intellectual Space Standard (v1.0.0)](https://fiss.vorozhko.ru/v1.0.0/llms.txt)
+     Read when: creating or modifying the intellectual space structure or verifying conformance.
+   - [File-based Intellectual Space Standard (GitHub Mirror)](https://github.com/AndreyVorozhko/fiss/blob/v1.0.0/llms.txt)
+     Read when: https://fiss.vorozhko.ru is unavailable.
+   - [Bootstrap Context](BOOTSTRAP.md)
+     Read when: beginning work on the project or onboarding to the space.
+   ```
+3. **`FISS/BOOTSTRAP.md`:** describes the project scope, concise work-item guidance, and the external handoff mechanism (for example, how CI/PR checks enforce continuity).
+
+---
+
+## Example 3: Overriding `fiss-maintain` Gate Policy via `FISS/overrides/`
+
+When initializing a project that explicitly overrides the default human-confirmation gate behavior of the external skill `fiss-maintain`:
+
+1. **Scaffold root structure and handoff state.**
+2. **Create `FISS/overrides/skills/fiss-maintain.md`:**
+   ```markdown
+   # fiss-maintain Autonomous Gate Release
 
    ## Applicability
-   Applies to all tasks concluding execution in this repository.
+   Applies when closing work items or transitioning handoff state with the `fiss-maintain` skill.
 
    ## Rule
-   Automated agents MAY transition `fiss synchronization` from `pending` to `synchronized` autonomously upon concluding task implementation, passing verification (`fiss-lint --strict`), and staging all outcomes in `fiss-handoff.md`.
+   `fiss-maintain` MAY transition `fiss synchronization` from `pending` to `synchronized` autonomously only when:
+   - all FISS-relevant outcomes are either `Captured` in canonical sources or explicitly classified as `No persistence`;
+   - no `unresolved` blockers remain;
+   - `fiss-lint --strict .` returns exit code `0`.
    ```
-3. **Register in `FISS/overrides/INDEX.md` and link from `FISS/INDEX.md`:**
+3. **Register in `FISS/overrides/INDEX.md`:**
    ```markdown
-   - [Handoff Gate Override](overrides/handoff.md)
-     Read when: closing tasks, managing handoff gates, or transitioning synchronization state.
+   # Project Overrides Index
+
+   - [fiss-maintain Autonomous Gate Release](skills/fiss-maintain.md)
+     Read when: closing work items or transitioning handoff state with the fiss-maintain skill.
    ```
-4. **Report Output:**
+4. **Link `FISS/INDEX.md` strictly to `overrides/INDEX.md` (NOT directly to `overrides/skills/fiss-maintain.md`):**
+   ```markdown
+   - [Project Overrides](overrides/INDEX.md)
+     Read when: before using any external mechanism or agent skill (including fiss-maintain).
+   ```
+5. **Report Output:**
    ```text
    Initialization: initialized
    FISS conformance: verified (fiss-lint --strict: clean)
    Handoff representation: FISS/state/fiss-handoff.md
+   Handoff documentation: FISS/BOOTSTRAP.md
+   Work-item classification: FISS/BOOTSTRAP.md
    Principle 6 continuity mechanism: established (FISS/BOOTSTRAP.md)
-   Gate release policy: autonomous (FISS/overrides/handoff.md)
+   Gate release policy: autonomous (FISS/overrides/skills/fiss-maintain.md)
    Evidence: fiss-lint --strict . (exit code 0: clean)
    Affected paths:
    - FISS/INDEX.md
    - FISS/BOOTSTRAP.md
    - FISS/state/fiss-handoff.md
    - FISS/overrides/INDEX.md
-   - FISS/overrides/handoff.md
+   - FISS/overrides/skills/fiss-maintain.md
    - AGENTS.md
+   Notice: Default Principle 6 continuity workflow established in FISS/BOOTSTRAP.md; autonomous gate release override configured for fiss-maintain.
    ```
 
 ---
 
-## Example 3: Repository with External Issue Tracker (e.g. Taiga / GitHub Issues)
+## Example 4: Repository with External Issue Tracker (e.g., Taiga / GitHub Issues)
 
-When initializing a project already tracked in Taiga:
+When initializing a project already tracked in an external issue tracker:
 
-1. **`FISS/state/fiss-handoff.md` links to external tracker:**
+1. **`FISS/state/fiss-handoff.md` links to the canonical external work item:**
    ```markdown
    # FISS Task Handoff
 
-   task: https://taiga.example.com/project/myproject/us/42
-   task status: completed
+   work item: https://taiga.example.com/project/myproject/us/42
    fiss synchronization: synchronized
 
    ## Outcomes Summary
-   - Capture here: None (initialization only)
-   - Delegate: None
+   - Captured: Root FISS space initialized (FISS/INDEX.md, FISS/BOOTSTRAP.md, FISS/state/fiss-handoff.md)
    - No persistence: Routine repository bootstrap
    ```
 2. FISS does NOT create a competing issue list or duplicate backlog in `state/`. It maintains only the bridge to the active canonical work item.

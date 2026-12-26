@@ -2,36 +2,35 @@
 
 ## Status
 
-- **FISS-Relevant Outcome Classification Model (FISS v1.0.0):** `passed`. Integrated work classification taxonomy initialization. Analyzes project to discover FISS-relevant vs operational work classes during initialization and creates `FISS/knowledge/project/work-classification.md`.
+- **Specification alignment:** Strictly conforms to the updated FISS v1.0.0 normative specification and `fiss-lint` (`FISS-R001`–`FISS-R018`).
+- **Work-item guidance model:** Harmonized with "Start Small" — concise work-item guidance resides in `FISS/BOOTSTRAP.md` for small or greenfield repositories, while `FISS/knowledge/project/work-classification.md` is created only for established repositories with several distinct work classes.
 - **Skill status:** Extracted from `fiss-maintain` into dedicated `fiss-init` skill to enforce Single Responsibility Principle.
 - **Static validation:** `passed`.
-- **Specification alignment:** Strictly conforms to FISS v1.0.0 normative standard.
 
 ---
 
 ## Provenance Entries
 
-### 1. Work Classification Taxonomy Initialization (FISS v1.0.0 Clarification)
+### 1. Alignment with Updated FISS v1.0.0 and `fiss-lint`
 
-- **Concept:** Project-specific taxonomy distinguishing FISS-relevant work (changes what the intellectual space represents) from operational work (uses the space as context).
-- **Source:** FISS v1.0.0 specification clarification (2026-10-06) addressing ambiguity where any FISS context use could be misinterpreted as requiring FISS synchronization.
-- **Adaptation:**
-  - Added Step 2 to initialization procedure: "Analyze Project and Create Work Classification Taxonomy"
-  - Analyzes repository structure, documentation, commit history, and issue tracker for work patterns
-  - Creates `FISS/knowledge/project/work-classification.md` with project-specific work classes and concrete examples
-  - Links to work-classification.md from `FISS/knowledge/project/INDEX.md` with appropriate read condition
-  - Discovers at least 2-3 concrete examples for each work class (FISS-relevant and operational)
-- **Rationale:** Without explicit work classification at initialization, agents cannot correctly determine when to apply the expensive three-phase handoff gate and 7-point audit. Operational work (e.g., catalog operations, routine content updates) should efficiently use FISS context without triggering unnecessary synchronization overhead.
-- **Decision:** Implemented as invariant 5 in `fiss-init/SKILL.md`. Work classification taxonomy is canonical project knowledge.
-- **Validation:** Aligned with `fiss-maintain` (maintains work-classification.md) and `fiss-validate` (verifies existence and correct application).
-
-### 2. Separation of 0-to-1 Initialization from Day 2 Maintenance
+- **Concept:** Full reconciliation of `fiss-init` with the revised FISS v1.0.0 specification and current `fiss-lint` rule set (`FISS-R001`–`FISS-R018`).
+- **Source:** Updated FISS v1.0.0 specification (`specification.md`) and `fiss-lint` validation rules.
+- **Key Adjustments:**
+  - Restricted outcome classification strictly to `Captured` or `No persistence` (removed the former third handoff-to-owner option).
+  - Separated handoff state artifacts (part of the intellectual space, resolved via project handoff docs or `FISS/state/fiss-handoff.md`) from task operational artifacts (outside the intellectual space and forbidden inside `FISS/`).
+  - Anchored handoff mechanism documentation in `FISS/BOOTSTRAP.md` (or `FISS/knowledge/project/`), never in `FISS/INDEX.md`.
+  - Explicitly supported the minimal two-file conforming structure (`FISS/INDEX.md` + `FISS/BOOTSTRAP.md` with an external or existing canonical handoff mechanism).
+  - Enforced strict `FISS/overrides/` boundaries (only overrides of external mechanisms, routed exclusively through `FISS/overrides/INDEX.md`, while allowing mechanism/skill names in paths and `Read when:` conditions).
+  - Harmonized `work-classification.md` creation with "Start Small" instead of requiring it unconditionally in every repository.
+  - Documented containers without `INDEX.md` (`subject/`, `project/`, `knowledge/`, `hmm/`, and nested subdirectories), non-Markdown assets via wrapper `.md` documents (with `Derived from:` only when derived), `QWEN.md` alongside other agent entry files, and the prohibition against duplicating space content in agent entry files.
+  - Fixed duplicate `Step 3` numbering into seven sequential steps (`Step 1`–`Step 7`) and replaced legacy status reporting with `Initialization: blocked`.
+- **Decision:** Applied across `SKILL.md`, `DESIGN.md`, `EXAMPLES.md`, and `META.md`.
 
 ### 2. Separation of 0-to-1 Initialization from Day 2 Maintenance
 
 - **Concept:** Distinct skill lifecycles for project bootstrapping vs ongoing operational maintenance.
 - **Source:** Standard software engineering separation of concerns; experience from `fiss-maintain` complexity growth.
-- **Adaptation:** Extracted all root creation (`FISS/INDEX.md`, `BOOTSTRAP.md`), entry point configuration (`AGENTS.md`), and initial Principle 6 continuity mechanism setup into `fiss-init`. `fiss-maintain` now handles exclusively Day 2 operational continuity.
+- **Adaptation:** Extracted all root creation (`FISS/INDEX.md`, `FISS/BOOTSTRAP.md`), entry point configuration (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `QWEN.md`), and initial Principle 6 continuity mechanism setup into `fiss-init`. `fiss-maintain` now handles exclusively Day 2 operational continuity.
 - **Rationale:** Merging initialization with routine maintenance bloated `fiss-maintain`, increased cognitive load, and forced maintenance prompts to carry setup edge cases that never occur during normal tasks.
 - **Decision:** Implemented as `fiss-init`. When `fiss-maintain` detects an absent FISS space, it directs the agent to `fiss-init`.
 
@@ -39,25 +38,27 @@
 
 - **Concept:** Timely capturing and preserving useful context changes (FISS Principle 6: Continuous).
 - **Source:** FISS v1.0.0 specification principles (7C).
-- **Adaptation:** Proactively scaffolds the 7-point context refresh audit checklist and 3-phase handoff gate protocol during space initialization if no custom mechanism is specified. **Note (FISS v1.0.0):** Gate and audit apply only to FISS-relevant work.
+- **Adaptation:** Proactively anchors the 7-point context refresh audit checklist and 3-phase handoff gate protocol in `FISS/BOOTSTRAP.md` (or `FISS/knowledge/project/`) during space initialization if no custom mechanism is specified. Clearly distinguishes the normative FISS Handoff Protocol (no VCS/hooks/CI/tracker/concurrency requirement; includes `unresolved` and `pending` → `synchronized` return on no FISS-relevant outcomes) from this default continuity workflow.
 - **Rationale:** Without an explicit, discoverable continuity mechanism anchored at space inception, agents fail to capture durable architectural decisions, risks, and domain knowledge generated during tasks.
-- **Decision:** Mandated as an invariant in `fiss-init/SKILL.md`.
+- **Decision:** Mandated as Invariant 5 in `fiss-init/SKILL.md`.
 
-### 4. Three-Phase Git-Committed Handoff Gate Protocol
+### 4. Three-Phase Handoff Gate Protocol (Git Default for Git Repositories)
 
-- **Concept:** Verifiable, immutable task transition checkpoints in version control.
+- **Concept:** Verifiable, auditable work-item transition checkpoints.
 - **Source:** Auditability requirements and prevention of uncommitted working-tree drift.
-- **Adaptation:** Structured into three observable phases:
-  - Phase 1: Lock (`pending` commit before substantive code);
-  - Phase 2: Prepare (`pending` context refresh, verification, and outcome staging commit);
-  - Phase 3: Release (`synchronized` commit upon authorization).
-- **Rationale:** Ensures every state switch is recorded in Git history, prevents uncommitted `pending` drift across implementation commits, and provides a clear review checkpoint. **Note (FISS v1.0.0):** Gate applies only to FISS-relevant work.
+- **Adaptation:** Structured into three observable phases (using Git commits as the default in Git repositories, while remaining VCS-optional for non-VCS projects):
+  - Phase 1: Lock (`pending` before substantive work);
+  - Phase 2: Prepare (`pending` context refresh, `fiss-lint --strict .` verification, and outcome classification as `Captured` or `No persistence`);
+  - Phase 3: Release (`synchronized` upon authorization).
+- **Rationale:** Ensures every transition is explicit and verifiable, prevents drift across implementation work, and provides a clear review checkpoint without imposing Git on projects that do not use it.
 - **Decision:** Standardized in `fiss-init` documentation and templates.
 
 ### 5. Gate Authorization Policy Architecture
 
-- **Concept:** Differentiating autonomous agent gate closure from projects requiring explicit human verification (e.g. Human Review Surface).
-- **Source:** Enterprise governance and user requirements for human-in-the-loop verification.
-- **Adaptation:** Enabled via standard `FISS/overrides/` mechanism (e.g. `FISS/overrides/handoff.md`). `fiss-init` allows bootstrapping with either autonomous release or mandatory human confirmation.
-- **Rationale:** Different projects have different risk profiles; FISS standard does not dictate governance models, but provides the extension mechanism via `overrides/`.
-- **Decision:** Documented in `DESIGN.md` and `EXAMPLES.md`.
+- **Concept:** Differentiating autonomous agent gate release from projects requiring explicit human verification.
+- **Source:** Governance and user requirements for human-in-the-loop verification.
+- **Adaptation:** Keeps a clean separation between project rules and external-skill overrides:
+  - A project-level policy is documented in `FISS/BOOTSTRAP.md` (or `FISS/knowledge/project/`).
+  - An override of the external skill `fiss-maintain`'s default human-confirmation behavior lives in `FISS/overrides/skills/fiss-maintain.md`, registered in `FISS/overrides/INDEX.md`, with `FISS/INDEX.md` linking strictly to `overrides/INDEX.md`.
+- **Rationale:** Different projects have different risk profiles; FISS does not dictate governance models, and preserving the boundary between project rules and external-mechanism overrides keeps both clear and portable.
+- **Decision:** Documented in `SKILL.md`, `DESIGN.md`, and `EXAMPLES.md`.
