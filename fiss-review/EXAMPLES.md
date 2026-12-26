@@ -1,8 +1,6 @@
 # FISS Review: Concrete Examples
 
-## Reading Contract
-
-Read this file when uncertain about how to formulate two-sided evidence anchors, how to classify findings under the 6-state epistemic model, how to balance intent against implementation without kingmaking, or how to document explicit scope boundaries in report headers. Skip it during routine audit execution when formats are already clear.
+> **File status:** Concrete reference examples illustrating evidence grounding and epistemic classification. Does not override SKILL.md.
 
 ---
 
@@ -61,7 +59,7 @@ This example demonstrates the separation of Implementation Presence from Systemi
 - **Alternative Explanations & Context:**
   Benchmarks may have been run in an external testbed or private environment without preserving the benchmark scripts in this repository.
 - **Audit Limitations:**
-  Active benchmark execution was not performed (strictly prohibited without authorization).
+  Active benchmark execution was not performed (prohibited by the strict read-only contract; dynamic benchmarks require an isolated operator workspace per Section 4).
 - **Recommended Action Direction:**
   Either check in the benchmark suite validating this SLA into `tests/benchmarks/`, or soften the FISS claim from a hard guarantee to an architectural design target.
 ```
@@ -87,11 +85,11 @@ This example illustrates how to report a divergence between recorded architectur
   - Inspected `src/billing/**`, `docker-compose.yml`, and git commit history for `src/billing/client.py`.
 - **Divergence Analysis:**
   ADR-005 explicitly mandates asynchronous queue-based event dispatching for billing to decouple checkout from billing outages. In direct contrast, `src/billing/client.py` implements a synchronous blocking HTTP POST call with a 5-second timeout. Git blame reveals the HTTP call was introduced 3 months after ADR-005 was accepted.
-- **Competing Hypotheses:**
-  - *Hypothesis A (Intentional unrecorded pivot):* The engineering team encountered RabbitMQ delivery latency and switched to synchronous HTTP for immediate checkout confirmation, neglecting to record a superseding ADR.
-  - *Hypothesis B (Emergency deviation / Architectural drift):* A developer implemented a quick HTTP integration for a new billing provider without reviewing ADR-005, unintentionally re-introducing checkout blocking hazards.
 - **Impact & Blast Radius:**
   If the billing service experiences downtime or network latency, checkout transactions will block for up to 5 seconds and potentially cascade into frontend timeouts.
+- **Alternative Explanations & Context:**
+  - *Competing Hypothesis A (Intentional unrecorded pivot):* The engineering team encountered RabbitMQ delivery latency and switched to synchronous HTTP for immediate checkout confirmation, neglecting to record a superseding ADR.
+  - *Competing Hypothesis B (Emergency deviation / Architectural drift):* A developer implemented a quick HTTP integration for a new billing provider without reviewing ADR-005, unintentionally re-introducing checkout blocking hazards.
 - **Audit Limitations:**
   Meeting transcripts and PR review comments from the commit are not part of the local repository.
 - **Recommended Action Direction:**
@@ -111,17 +109,19 @@ This example illustrates how an auditor honestly reports boundary constraints wh
 - **Requested Scope:** Full Project
 - **Requested Depth:** Deep Audit
 - **Audited Scope (Deeply Inspected):**
-  - `FISS/knowledge/services/auth.md` $\longleftrightarrow$ `src/auth/**`, `tests/auth/**`
-  - `FISS/knowledge/services/billing.md` $\longleftrightarrow$ `src/billing/**`, `tests/billing/**`
-  - `FISS/knowledge/architecture/caching.md` $\longleftrightarrow$ `src/cache/**`
+  - `FISS/knowledge/services/auth.md` ↔ `src/auth/**`, `tests/auth/**`
+  - `FISS/knowledge/services/billing.md` ↔ `src/billing/**`, `tests/billing/**`
+  - `FISS/knowledge/architecture/caching.md` ↔ `src/cache/**`
 - **Surveyed Scope (Surface Inspected):**
-  - `FISS/knowledge/services/inventory.md` $\longleftrightarrow$ Verified endpoint declarations and high-level DTOs; internal database transaction logic was not deeply traced.
-  - `FISS/knowledge/services/shipping.md` $\longleftrightarrow$ Scanned interface definitions; carrier webhook integrations were not deeply traced.
+  - `FISS/knowledge/services/inventory.md` ↔ Verified endpoint declarations and high-level DTOs; internal database transaction logic was not deeply traced.
+  - `FISS/knowledge/services/shipping.md` ↔ Scanned interface definitions; carrier webhook integrations were not deeply traced.
 - **Excluded / Inaccessible Scope:**
   - `src/legacy_crawler/` (excluded: explicitly deprecated subsystem marked for deletion).
   - Production monitoring infrastructure (inaccessible: Datadog / Prometheus telemetry metrics not present in local workspace).
 - **Mechanical Baseline:**
-  - `fiss-lint`: Executed; 0 errors, 0 warnings (clean mechanical baseline within implemented rule set).
+  - `fiss-lint`: Executed (exit code 0); 0 errors, 0 warnings (clean mechanical baseline within implemented rule set).
+- **FISS Handoff State:** `synchronized` (read from `FISS/state/fiss-handoff.md`; read-only)
+- **Applied Overrides & Source Rules:** `FISS/overrides/skills/fiss-review.md` (via `FISS/overrides/INDEX.md`); project source rule in `FISS/BOOTSTRAP.md`
 ```
 
 ---
@@ -168,7 +168,7 @@ Claim 5.2 (Runtime Execution Guarantee):
 - Grounding: Unobserved. No integration test exercises the event bus dispatch pipeline,
   and message broker runtime telemetry is inaccessible in the local workspace.
 - Epistemic Status: AUDIT_GAP
-- Accounting: Emitted as finding card [REV-003] and recorded under "Audit Gaps (+1)".
+- Accounting: Emitted as finding card [REV-001] and recorded under "Audit Gaps (+1)".
 
 [EXECUTIVE SUMMARY ACCOUNTING EFFECT]:
 ------------------------------------------------------------
@@ -251,22 +251,22 @@ This example illustrates the strict direct evidence precondition required before
 
 ```text
 [AUDITED CLAIM]:
-Rule `FISS-R010`: "If AGENTS.md exists in the project root, it MUST direct agents to FISS/INDEX.md without duplicating space content."
+`FISS/knowledge/project/security.md:14`: `"The production nginx config in deploy/nginx.conf enforces TLS 1.3 only."`
 
 [EVIDENTIARY SCENARIOS]:
 
 Scenario A: Phantom Verification (EPISTEMIC DEFECT)
-- Observation: Auditor sees `AGENTS.md` listed in `ls` or environment summary.
-- Observation: Auditor inspects `internal/linter/agents.go` and confirms the linter has code checking `AGENTS.md`.
-- Action: Auditor never executes a read tool on `AGENTS.md`.
-- Erroneous Verdict: NO_DEFECT_DETECTED ("AGENTS.md exists and linter rule is implemented, so requirement is satisfied.")
-- Why it is Fatal: Stamping compliance without reading content is an epistemic hallucination. The presence of a file or code checking it does NOT prove the file's content conforms to the rule.
-- Correct Verdict: AUDIT_GAP ("AGENTS.md exists in repository, but its actual content was not inspected; compliance unverified.")
+- Observation: Auditor sees `deploy/nginx.conf` listed in `ls` or environment summary.
+- Observation: Auditor inspects a test/verification script confirming it checks `deploy/nginx.conf`.
+- Action: Auditor never executes a read tool on `deploy/nginx.conf`.
+- Erroneous Verdict: NO_DEFECT_DETECTED ("`deploy/nginx.conf` exists and a check script references it, so TLS 1.3 enforcement is satisfied.")
+- Why it is Fatal: Stamping compliance without reading content is an epistemic hallucination. The presence of a file or code checking it does NOT prove the file's content conforms to the claim.
+- Correct Verdict: AUDIT_GAP ("`deploy/nginx.conf` exists in repository, but its actual content was not inspected; TLS 1.3 enforcement unverified.")
 
 Scenario B: Legitimate Verification (PROVEN COMPLIANCE)
-- Observation: Auditor explicitly opens and reads `/path/to/AGENTS.md`.
-- Observation: Verbatim text confirms: "See \[FISS/INDEX.md\](FISS/INDEX.md) for architectural knowledge."
-- Correct Verdict: NO_DEFECT_DETECTED. Content was directly read, evaluated against rule criteria, and proven compliant.
+- Observation: Auditor explicitly opens and reads `deploy/nginx.conf`.
+- Observation: Verbatim text confirms: `"ssl_protocols TLSv1.3;"`
+- Correct Verdict: NO_DEFECT_DETECTED. Content was directly read, evaluated against the claim, and proven compliant.
 ```
 
 ---
@@ -304,4 +304,35 @@ Correct Guidance (RESPECTS CONTRACT):
     Execute against standard output:
     `bin/fiss-lint --strict --format json .`
     (Do NOT redirect with `> audit.json` into repository to avoid creating untracked files)."
+```
+
+---
+
+## Example 10: Derived Knowledge Drift vs. Canonical Source & Handoff Context
+
+This example shows how to avoid misclassifying a stale derived summary (marked `Derived from:`) as an `EPISTEMIC_CONFLICT`, and how to disclose an in-flight `pending` handoff state read-only.
+
+```markdown
+### [REV-004] Outdated HMM Retry Summary Compared to Canonical Architecture
+- **Epistemic Status:** CONFIRMED_ISSUE
+- **Priority:** LOW
+- **Category:** Derived Knowledge Drift
+- **Subject / Audited Claim or Knowledge Gap:**
+  - Location: `FISS/human/hmm/payment-retries.md:7` (derived via `Derived from:` [architecture.md](../../knowledge/project/architecture.md))
+  - Statement / Invariant: `"Failed charges retry up to 3 times with fixed 1s delay."`
+- **Contrasting / Corroborating Evidence:**
+  - Location: `FISS/knowledge/project/architecture.md:48` (canonical) and `src/billing/retry.py:19`
+  - Observation / Evidence: Both canonical doc and code specify `"MAX_RETRIES = 5"` with exponential backoff (`2s, 4s, 8s, 16s, 32s`).
+- **Verification Boundary & Search Surface:**
+  - Read `FISS/human/hmm/payment-retries.md`, linked canonical `architecture.md`, `src/billing/retry.py`, and read-only handoff state `FISS/state/fiss-handoff.md`.
+- **Divergence Analysis:**
+  The canonical doc and implementation agree on 5 exponential retries. Because `payment-retries.md` explicitly declares `Derived from:` pointing to `architecture.md`, this is a stale derived projection (`Derived Knowledge Drift`), NOT an `EPISTEMIC_CONFLICT` between competing canonical sources.
+- **Impact & Blast Radius:**
+  Human stakeholders reading the HMM summary may assume a shorter retry window than implemented.
+- **Alternative Explanations & Context:**
+  `FISS/state/fiss-handoff.md` currently shows `fiss synchronization: pending` for `work item: billing-retry-tuning`; the derived HMM summary may already be scheduled for refresh before Phase 3 release.
+- **Audit Limitations:**
+  Read-only inspection did not modify `payment-retries.md` or handoff state.
+- **Recommended Action Direction:**
+  Refresh `FISS/human/hmm/payment-retries.md` from `FISS/knowledge/project/architecture.md` via `fiss-maintain` (as part of closing the active work item if relevant).
 ```
