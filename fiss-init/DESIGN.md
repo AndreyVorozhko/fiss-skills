@@ -1,14 +1,16 @@
 # Design Model
 
+> **File status:** conceptual design model for maintainers; adds no mandatory rules beyond SKILL.md.
+
 ## Responsibility
 
-`fiss-init` is dedicated exclusively to the **0-to-1 initialization** of a FISS (File-based Intellectual Space Standard v1.0.0) space. 
+`fiss-init` is dedicated exclusively to the **0-to-1 initialization** of a FISS (File-based Intellectual Space Standard v1.0.0) space.
 
 In intellectual space design, bootstrapping a new space presents distinct architectural concerns from maintaining an existing one:
-- **0-to-1 (Initialization):** Creating entry points, resolving conventions, establishing base policies, and ensuring baseline reachability.
-- **Day 2 (Maintenance):** Integrating task diffs, preserving continuity across context switches, structural evolution (`Expand -> Migrate -> Contract`), and handoff gate progression.
+- **0-to-1 (Initialization):** Creating entry points, establishing work-item classification guidance, selecting and documenting the handoff mechanism, configuring agent entry points without duplicating space content, and verifying baseline conformance.
+- **Day 2 (Maintenance):** Managing work items, executing handoff transitions (`synchronized` ↔ `pending`, `pending` → `unresolved` → `pending`/`synchronized`), capturing or explicitly classifying FISS-relevant outcomes, updating navigation, performing structural evolution, and resolving operational artifact paths outside `FISS/`.
 
-By separating initialization into `fiss-init`, `fiss-maintain` is relieved of bootstrap complexity and can focus entirely on high-fidelity operational continuity during ongoing task lifecycles.
+By separating initialization into `fiss-init`, `fiss-maintain` is relieved of bootstrap complexity and focuses solely on Day 2 operational continuity.
 
 ---
 
@@ -18,24 +20,27 @@ By separating initialization into `fiss-init`, `fiss-maintain` is relieved of bo
 Target Repository
   │
   ├──► 1. Establish Environment & Baseline
-  │      └── Probe fiss-lint CLI, inspect existing workflows and files
+  │      └── Verify fiss-lint (install only with explicit user confirmation), inspect repo docs, agent files, and VCS baseline
   │
   ├──► 2. Scaffold Conforming Root Structure
-  │      └── Create FISS/INDEX.md and FISS/BOOTSTRAP.md
+  │      └── Create FISS/INDEX.md (with standard edition links) and concise FISS/BOOTSTRAP.md
   │
-  ├──► 3. Resolve & Scaffold Handoff Representation
-  │      └── Resolve default FISS/state/fiss-handoff.md or custom path
+  ├──► 3. Analyze Work Patterns & Establish Work-Item Guidance
+  │      └── Add guidance in FISS/BOOTSTRAP.md (or FISS/knowledge/project/work-classification.md for multi-workflow repos)
   │
-  ├──► 4. Anchor Principle 6 Continuity Mechanism
-  │      └── Document 3-phase handoff gate & 7-point context refresh audit
+  ├──► 4. Choose & Initialize Handoff Representation
+  │      └── External/existing canonical mechanism OR FISS/state/fiss-handoff.md (state artifact, reachable from INDEX.md)
   │
-  ├──► 5. Configure Agent Entry Points
-  │      └── Guide agents in AGENTS.md to FISS/INDEX.md and BOOTSTRAP.md
+  ├──► 5. Anchor Principle 6 Continuity Mechanism
+  │      └── Document normative FISS Handoff Protocol + default 3-phase gate & 7-point audit in BOOTSTRAP.md or knowledge/project/ (never INDEX.md)
   │
-  ├──► 6. Mechanical Verification
-  │      └── Execute fiss-lint --strict . (require exit code 0)
+  ├──► 6. Configure Agent & Human Entry Points
+  │      └── Update/create AGENTS.md / CLAUDE.md / .cursorrules / QWEN.md without duplicating space content
   │
-  └──► Initialized, Conforming FISS Space
+  ├──► 7. Mechanical Verification & Report
+  │      └── Run fiss-lint --strict . (require exit code 0) and leave initialized files in the working tree for user review
+  │
+  └──► Initialized, Conforming FISS v1.0.0 Space
 ```
 
 ---
@@ -44,32 +49,30 @@ Target Repository
 
 | Tool | Role | Mutates? | Lifecycle Boundary |
 |---|---|:---:|---|
-| **`fiss-init`** | Bootstrapper | **Yes** | **0-to-1**: Scaffolds initial root, resolves handoff, establishes Principle 6 policy, configures agent entry points. |
-| **`fiss-maintain`** | Operational Maintainer | **Yes** | **Day 2**: Manages 3-phase handoff gate (`Lock` -> `Prepare` -> `Release`), integrates task outcomes, updates navigation, performs structural refactoring. |
-| **`fiss-validate`** | Auditor & Inspector | **No** | **Continuous**: Strictly read-only audit against 7C principles and normative requirements. |
+| **`fiss-init`** | Bootstrapper | **Yes** (working tree only) | **0-to-1**: Scaffolds/completes root files (preserving existing content), establishes work-item guidance, chooses/initializes handoff, anchors Principle 6 continuity, configures agent entry points, verifies baseline, leaves files uncommitted for review. |
+| **`fiss-maintain`** | Day 2 Maintainer | **Yes** | **Day 2**: Manages work items and handoff transitions (`synchronized` ↔ `pending` ↔ `unresolved`), captures or classifies outcomes (`Captured` / `No persistence`), updates navigation, resolves operational artifact paths outside `FISS/`. |
+| **`fiss-validate`** | Auditor & Inspector | **No** | **Continuous**: Read-only semantic and structural audit against 7C principles, FISS Handoff Protocol rules, override boundaries, canonical sources, and operational artifact separation. |
+| **`fiss-review`** | Substantive Auditor | **No** | **Continuous**: Read-only substantive audits of knowledge claims against code, tests, configs, infrastructure, and observable behavior (complementing `fiss-validate` conformance checks). |
 | **`fiss-lint`** | CLI Linter | **No** | **All**: Deterministic mechanical validation (syntax, links, reachability, markers). |
 
 ---
 
 ## Architectural Principles of Initialization
 
-### 1. Minimalist Scaffolding
-FISS prohibits speculative structure. `fiss-init` does not pre-populate empty folders or mock documents for areas (`knowledge/`, `human/`, `overrides/`, `state/`) that have no immediate purpose. A space is born with only what is strictly necessary:
-- `FISS/INDEX.md` (root navigation entry point)
-- `FISS/BOOTSTRAP.md` (mandatory entry context)
-- Resolved handoff file (e.g. `FISS/state/fiss-handoff.md`)
-- Applicable workflow/gate documentation
+### 1. Minimalist Scaffolding ("Start Small")
+FISS prohibits speculative structure. `fiss-init` creates only what is immediately needed across three natural scales:
+- **Minimal two-file structure:** `FISS/INDEX.md` + `FISS/BOOTSTRAP.md` when the project relies on an external or existing canonical handoff mechanism documented in `FISS/BOOTSTRAP.md`.
+- **Standard three-file structure:** adding `FISS/state/fiss-handoff.md` (linked from `FISS/INDEX.md`) when no external handoff mechanism is used.
+- **Multi-workflow structure:** adding `FISS/knowledge/project/work-classification.md` only for established repositories with several distinct work classes.
 
-### 2. Autonomous Anchoring of Principle 6 (Continuous)
-Standard FISS requires that useful context changes are timely captured and preserved. Without an explicit continuity mechanism, AI agents routinely produce code while dropping architectural learnings, risks, decisions, and domain insights. 
+### 2. Normative Protocol vs. Default Continuity Workflow
+Keep the distinction explicit between what FISS requires and what `fiss-init` provides by default:
+- **Normative FISS Handoff Protocol:** does not require VCS, git hooks, CI/CD, a task tracker, or concurrency control (no parallel-work management). Supports `synchronized`, `pending`, and `unresolved`, returning from `pending` to `synchronized` when a work item yields no FISS-relevant outcomes (after explicit classification and with no blockers), and resolving outcomes strictly as `Captured` or `No persistence`.
+- **Default `fiss-init` continuity workflow:** when a project has no custom workflow, `fiss-init` anchors a 3-phase handoff gate (using Git commits in Git repositories, and non-VCS state recording otherwise), a 7-point context refresh checklist, and default human confirmation before Phase 3.
 
-`fiss-init` establishes this mechanism at the space's inception by:
-1. Formulating the **Three-Phase Git-Committed Handoff Gate**:
-   - **Phase 1: Lock (`pending` commit):** The gate is closed before substantive implementation begins to prevent untracked drift.
-   - **Phase 2: Prepare (`pending` outcomes commit):** Context is refreshed across 7 dimensions (subject/project knowledge, ADRs, risks, open questions, glossaries) and verified via `fiss-lint --strict`.
-   - **Phase 3: Release (`synchronized` commit):** The gate is opened once authorized.
-2. Formulating the **7-Point Context Refresh Checklist** in project workflow or bootstrap context.
-3. Establishing the safe default **Gate Authorization Policy** (human confirmation required before transitioning to `synchronized`, with autonomous release available only via explicit override).
+### 3. Strict Boundaries for Operational Artifacts and Overrides
+- **Handoff state vs. operational artifacts:** `fiss-handoff.md` (if used) is a state artifact of the intellectual space itself and lives inside the space (reachable from `FISS/INDEX.md`). Operational artifacts created during task execution are **not** part of the intellectual space and MUST NOT reside inside `FISS/`.
+- **Overrides vs. project rules:** `FISS/overrides/` contains only overrides of external mechanisms (skills, tools, orchestrators), accessed exclusively through the single entry point `FISS/overrides/INDEX.md`. Standalone project rules belong in `FISS/BOOTSTRAP.md` or `FISS/knowledge/project/`.
 
-### 3. Non-Intrusive Integration with External Trackers
-`fiss-init` respects external issue trackers (GitHub Issues, Taiga, Jira, Linear). It configures the handoff representation as a bridge recording *synchronization state*, not as a competing tracker. Canonical task IDs are referenced, never duplicated.
+### 4. Non-Intrusive Integration with External Trackers
+`fiss-init` respects external issue trackers (GitHub Issues, Taiga, Jira, Linear). The handoff record acts only as a bridge referencing the canonical work item identifier and recording FISS synchronization state — never duplicating backlogs or externally owned task status.
